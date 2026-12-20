@@ -9,8 +9,22 @@ function Dashboard() {
   const [showAllWeeks, setShowAllWeeks] = useState(false);
 
   const [goal] = useState(function () {
-    return localStorage.getItem("khmer-life-helper-goal") || "";
+    try {
+      return localStorage.getItem("khmer-life-helper-goal") || "";
+    } catch {
+      return "";
+    }
   });
+
+  function getGoalTitle(goalId) {
+    const goalKeyMap = {
+      "Find an Internship": "nextStep.goals.internship.title",
+      "Learn a Skill": "nextStep.goals.skill.title",
+      "Improve My Studies": "nextStep.goals.study.title",
+      "Reach a Goal": "nextStep.goals.goal.title",
+    };
+    return goalKeyMap[goalId] ? t(goalKeyMap[goalId]) : goalId;
+  }
 
   const [completedTasks, setCompletedTasks] = useState(function () {
     const savedTasks = localStorage.getItem(
@@ -529,16 +543,22 @@ function Dashboard() {
           })
         : [...previousTasks, taskId];
 
-      localStorage.setItem(
-        "khmer-life-helper-completed-tasks",
-        JSON.stringify(newTasks),
-      );
+      try {
+        localStorage.setItem(
+          "khmer-life-helper-completed-tasks",
+          JSON.stringify(newTasks),
+        );
+      } catch {
+        // Ignore storage errors
+      }
 
       return newTasks;
     });
   }
 
-  if (!goal) {
+  const localizedGoal = getGoalTitle(goal);
+
+  if (!goal || currentPlan.length === 0) {
     return (
       <main>
         <PageHero
@@ -602,7 +622,7 @@ function Dashboard() {
                 <small className="text-secondary d-block mb-1">
                   {t("dashboard.currentGoal")}
                 </small>
-                <h4 className="fw-bold mb-2">{goal}</h4>
+                <h4 className="fw-bold mb-2">{localizedGoal}</h4>
                 <Link
                   to="/next-step"
                   className="btn btn-outline-primary btn-sm klh-arrow-hover"
@@ -648,7 +668,7 @@ function Dashboard() {
                           {t("dashboard.currentGoal")}
                         </small>
 
-                        <h3 className="fw-bold mb-0">{goal}</h3>
+                        <h3 className="fw-bold mb-0">{localizedGoal}</h3>
                       </div>
                     </div>
 
@@ -781,7 +801,7 @@ function Dashboard() {
 
                         <p className="text-secondary mb-0">
                           {showAllWeeks
-                            ? goal
+                            ? localizedGoal
                             : `${t("dashboard.week")} ${currentWeekNumber}${
                                 currentWeek ? " - " + currentWeek.title : ""
                               }`}

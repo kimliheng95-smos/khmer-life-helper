@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "../context/useLanguage";
 import PageHero from "../components/PageHero";
 import { Reveal } from "../components/Motion";
@@ -147,6 +147,28 @@ function ScholarshipFinder() {
   const [field, setField] = useState("All");
   const [type, setType] = useState("All");
   const [selectedScholarship, setSelectedScholarship] = useState(null);
+
+  useEffect(
+    function () {
+      if (!selectedScholarship) return undefined;
+
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+
+      const handleKeyDown = (event) => {
+        if (event.key === "Escape") {
+          setSelectedScholarship(null);
+        }
+      };
+
+      window.addEventListener("keydown", handleKeyDown);
+      return function () {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+    [selectedScholarship],
+  );
 
   const filteredScholarships = scholarships.filter(function (scholarship) {
     const levelMatch = level === "All" || scholarship.level === level;

@@ -32,18 +32,16 @@ function BudgetPlanner() {
     });
   }
 
-  function calculateBudget(event) {
-    event.preventDefault();
-
-    const income = Number(form.income) || 0;
-    const savingsGoal = Number(form.savingsGoal) || 0;
-    const housing = Number(form.housing) || 0;
-    const food = Number(form.food) || 0;
-    const transportation = Number(form.transportation) || 0;
-    const education = Number(form.education) || 0;
-    const bills = Number(form.bills) || 0;
-    const entertainment = Number(form.entertainment) || 0;
-    const other = Number(form.other) || 0;
+  function computeBudgetResult(values) {
+    const income = Number(values.income) || 0;
+    const savingsGoal = Number(values.savingsGoal) || 0;
+    const housing = Number(values.housing) || 0;
+    const food = Number(values.food) || 0;
+    const transportation = Number(values.transportation) || 0;
+    const education = Number(values.education) || 0;
+    const bills = Number(values.bills) || 0;
+    const entertainment = Number(values.entertainment) || 0;
+    const other = Number(values.other) || 0;
 
     const totalExpenses =
       housing +
@@ -59,70 +57,36 @@ function BudgetPlanner() {
     let savingsProgress = 0;
 
     if (savingsGoal > 0 && remaining > 0) {
-      savingsProgress = (remaining / savingsGoal) * 100;
-
-      if (savingsProgress > 100) {
-        savingsProgress = 100;
-      }
+      savingsProgress = Math.min(100, (remaining / savingsGoal) * 100);
     }
 
     const breakdown = [
-      {
-        key: "housing",
-        label: t("budgetPlanner.expenses.housing"),
-        amount: housing,
-        color: "#2563eb",
-      },
-      {
-        key: "food",
-        label: t("budgetPlanner.expenses.food"),
-        amount: food,
-        color: "#059669",
-      },
-      {
-        key: "transportation",
-        label: t("budgetPlanner.expenses.transportation"),
-        amount: transportation,
-        color: "#d97706",
-      },
-      {
-        key: "education",
-        label: t("budgetPlanner.expenses.education"),
-        amount: education,
-        color: "#4f46e5",
-      },
-      {
-        key: "bills",
-        label: t("budgetPlanner.expenses.bills"),
-        amount: bills,
-        color: "#0891b2",
-      },
-      {
-        key: "entertainment",
-        label: t("budgetPlanner.expenses.entertainment"),
-        amount: entertainment,
-        color: "#e11d48",
-      },
-      {
-        key: "other",
-        label: t("budgetPlanner.expenses.other"),
-        amount: other,
-        color: "#64748b",
-      },
+      { key: "housing", amount: housing, color: "#2563eb" },
+      { key: "food", amount: food, color: "#059669" },
+      { key: "transportation", amount: transportation, color: "#d97706" },
+      { key: "education", amount: education, color: "#4f46e5" },
+      { key: "bills", amount: bills, color: "#0891b2" },
+      { key: "entertainment", amount: entertainment, color: "#e11d48" },
+      { key: "other", amount: other, color: "#64748b" },
     ].filter((item) => item.amount > 0);
 
-    setResult({
+    return {
       income,
       savingsGoal,
       totalExpenses,
       remaining,
       savingsProgress,
       breakdown,
-    });
+    };
+  }
+
+  function calculateBudget(event) {
+    event.preventDefault();
+    setResult(computeBudgetResult(form));
   }
 
   function fillSample() {
-    setForm({
+    const sample = {
       income: "450",
       savingsGoal: "120",
       housing: "110",
@@ -132,7 +96,9 @@ function BudgetPlanner() {
       bills: "25",
       entertainment: "20",
       other: "15",
-    });
+    };
+    setForm(sample);
+    setResult(computeBudgetResult(sample));
   }
 
   function clearBudget() {
@@ -537,7 +503,9 @@ function BudgetPlanner() {
                             return (
                               <div key={item.key}>
                                 <div className="d-flex justify-content-between small mb-1">
-                                  <span className="fw-medium">{item.label}</span>
+                                  <span className="fw-medium">
+                                    {t(`budgetPlanner.expenses.${item.key}`)}
+                                  </span>
                                   <span className="text-secondary">
                                     ${item.amount.toFixed(0)} ({share}%)
                                   </span>

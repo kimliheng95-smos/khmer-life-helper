@@ -105,8 +105,18 @@ function InterviewPractice() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [answer, setAnswer] = useState("");
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(function () {
+    try {
+      const saved = localStorage.getItem("khmer-life-helper-interview-answers");
+      if (!saved) return {};
+      const parsed = JSON.parse(saved);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  });
   const [showTip, setShowTip] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   const categories = ["All"];
 
@@ -131,6 +141,7 @@ function InterviewPractice() {
     setSelectedQuestion(question);
     setAnswer(answers[question.id] || "");
     setShowTip(false);
+    setSavedNotice(false);
   }
 
   function saveAnswer() {
@@ -139,11 +150,21 @@ function InterviewPractice() {
     }
 
     setAnswers(function (previousAnswers) {
-      return {
+      const updated = {
         ...previousAnswers,
         [selectedQuestion.id]: answer,
       };
+      try {
+        localStorage.setItem(
+          "khmer-life-helper-interview-answers",
+          JSON.stringify(updated),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
     });
+    setSavedNotice(true);
   }
 
   function clearAnswer() {
@@ -158,10 +179,20 @@ function InterviewPractice() {
 
       delete updatedAnswers[selectedQuestion.id];
 
+      try {
+        localStorage.setItem(
+          "khmer-life-helper-interview-answers",
+          JSON.stringify(updatedAnswers),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
       return updatedAnswers;
     });
 
     setAnswer("");
+    setSavedNotice(false);
   }
 
   const answeredCount = Object.keys(answers).length;
@@ -375,6 +406,7 @@ function InterviewPractice() {
                         value={answer}
                         onChange={function (event) {
                           setAnswer(event.target.value);
+                          setSavedNotice(false);
                         }}
                         placeholder={t("interviewPractice.answerPlaceholder")}
                       ></textarea>
@@ -417,6 +449,13 @@ function InterviewPractice() {
                           ? t("interviewPractice.hideTip")
                           : t("interviewPractice.showTip")}
                       </button>
+
+                      {savedNotice && (
+                        <span className="badge bg-success-subtle text-success d-inline-flex align-items-center px-3 py-2">
+                          <i className="bi bi-check-circle-fill me-1"></i>
+                          {t("common.completed")}
+                        </span>
+                      )}
                     </div>
 
                     {showTip && (

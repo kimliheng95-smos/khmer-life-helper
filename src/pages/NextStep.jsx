@@ -6,10 +6,42 @@ import { ProgressRing, Reveal } from "../components/Motion";
 function NextStep() {
   const { t } = useLanguage();
 
-  const [goal, setGoal] = useState("");
-  const [started, setStarted] = useState(false);
-  const [showPlan, setShowPlan] = useState(false);
-  const [form, setForm] = useState({});
+  const [savedState] = useState(function () {
+    try {
+      const raw = localStorage.getItem("khmer-life-helper-nextstep-state");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const validGoals = [
+    "Find an Internship",
+    "Learn a Skill",
+    "Improve My Studies",
+    "Reach a Goal",
+  ];
+
+  const initialGoal =
+    savedState?.goal && validGoals.includes(savedState.goal)
+      ? savedState.goal
+      : "";
+
+  const [goal, setGoal] = useState(initialGoal);
+  const [started, setStarted] = useState(
+    Boolean(initialGoal && savedState?.showPlan),
+  );
+  const [showPlan, setShowPlan] = useState(
+    Boolean(initialGoal && savedState?.showPlan),
+  );
+  const [form, setForm] = useState(
+    savedState?.form && typeof savedState.form === "object"
+      ? savedState.form
+      : {},
+  );
+  const [errorMessage, setErrorMessage] = useState("");
 
   const [completedTasks, setCompletedTasks] = useState(function () {
     try {
@@ -60,13 +92,7 @@ function NextStep() {
         name: "year",
         label: t("nextStep.questions.internship.year.label"),
         type: "select",
-        options: [
-          t("nextStep.options.year1"),
-          t("nextStep.options.year2"),
-          t("nextStep.options.year3"),
-          t("nextStep.options.year4"),
-          t("nextStep.options.graduated"),
-        ],
+        options: ["year1", "year2", "year3", "year4", "graduated"],
       },
       {
         name: "major",
@@ -85,23 +111,18 @@ function NextStep() {
         label: t("nextStep.questions.internship.experience.label"),
         type: "select",
         options: [
-          t("nextStep.options.noExperience"),
-          t("nextStep.options.schoolProjects"),
-          t("nextStep.options.volunteer"),
-          t("nextStep.options.partTime"),
-          t("nextStep.options.workExperience"),
+          "noExperience",
+          "schoolProjects",
+          "volunteer",
+          "partTime",
+          "workExperience",
         ],
       },
       {
         name: "time",
         label: t("nextStep.questions.internship.time.label"),
         type: "select",
-        options: [
-          t("nextStep.options.less3h"),
-          t("nextStep.options.h3to5"),
-          t("nextStep.options.h5to10"),
-          t("nextStep.options.h10plus"),
-        ],
+        options: ["less3h", "h3to5", "h5to10", "h10plus"],
       },
     ],
 
@@ -117,10 +138,10 @@ function NextStep() {
         label: t("nextStep.questions.skill.level.label"),
         type: "select",
         options: [
-          t("nextStep.options.completeBeginner"),
-          t("nextStep.options.beginner"),
-          t("nextStep.options.intermediate"),
-          t("nextStep.options.advanced"),
+          "completeBeginner",
+          "beginner",
+          "intermediate",
+          "advanced",
         ],
       },
       {
@@ -133,12 +154,7 @@ function NextStep() {
         name: "time",
         label: t("nextStep.questions.skill.time.label"),
         type: "select",
-        options: [
-          t("nextStep.options.less3h"),
-          t("nextStep.options.h3to5"),
-          t("nextStep.options.h5to10"),
-          t("nextStep.options.h10plus"),
-        ],
+        options: ["less3h", "h3to5", "h5to10", "h10plus"],
       },
     ],
 
@@ -160,11 +176,11 @@ function NextStep() {
         label: t("nextStep.questions.study.habit.label"),
         type: "select",
         options: [
-          t("nextStep.options.procrastinate"),
-          t("nextStep.options.forgetLessons"),
-          t("nextStep.options.hardToUnderstand"),
-          t("nextStep.options.notEnoughPractice"),
-          t("nextStep.options.lackMotivation"),
+          "procrastinate",
+          "forgetLessons",
+          "hardToUnderstand",
+          "notEnoughPractice",
+          "lackMotivation",
         ],
       },
       {
@@ -198,13 +214,7 @@ function NextStep() {
         name: "progress",
         label: t("nextStep.questions.goal.progress.label"),
         type: "select",
-        options: [
-          t("nextStep.options.justStarted"),
-          t("nextStep.options.less25"),
-          t("nextStep.options.p25to50"),
-          t("nextStep.options.p50to75"),
-          t("nextStep.options.more75"),
-        ],
+        options: ["justStarted", "less25", "p25to50", "p50to75", "more75"],
       },
     ],
   };
@@ -657,10 +667,14 @@ function NextStep() {
 
   useEffect(
     function () {
-      localStorage.setItem(
-        "khmer-life-helper-completed-tasks",
-        JSON.stringify(completedTasks),
-      );
+      try {
+        localStorage.setItem(
+          "khmer-life-helper-completed-tasks",
+          JSON.stringify(completedTasks),
+        );
+      } catch {
+        // Ignore storage errors
+      }
     },
     [completedTasks],
   );
@@ -669,6 +683,7 @@ function NextStep() {
     const name = event.target.name;
     const value = event.target.value;
 
+    setErrorMessage("");
     setForm(function (previousForm) {
       return {
         ...previousForm,
@@ -679,15 +694,21 @@ function NextStep() {
 
   function handleStart() {
     if (!goal) {
-      alert(t("nextStep.alerts.chooseGoal"));
+      setErrorMessage(t("nextStep.alerts.chooseGoal"));
       return;
     }
 
+    setErrorMessage("");
     setForm({});
     setShowPlan(false);
     setStarted(true);
 
-    localStorage.setItem("khmer-life-helper-goal", goal);
+    try {
+      localStorage.setItem("khmer-life-helper-goal", goal);
+      localStorage.removeItem("khmer-life-helper-nextstep-state");
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   function handleSubmit(event) {
@@ -698,13 +719,24 @@ function NextStep() {
     for (let i = 0; i < currentQuestions.length; i++) {
       const question = currentQuestions[i];
 
-      if (!form[question.name]) {
-        alert(t("nextStep.alerts.answerAll"));
+      if (!String(form[question.name] || "").trim()) {
+        setErrorMessage(t("nextStep.alerts.answerAll"));
         return;
       }
     }
 
-    localStorage.setItem("khmer-life-helper-goal", goal);
+    setErrorMessage("");
+
+    try {
+      localStorage.setItem("khmer-life-helper-goal", goal);
+      localStorage.setItem(
+        "khmer-life-helper-nextstep-state",
+        JSON.stringify({ goal, form, showPlan: true }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+
     setShowPlan(true);
   }
 
@@ -727,8 +759,14 @@ function NextStep() {
       });
     });
 
-    localStorage.removeItem("khmer-life-helper-goal");
+    try {
+      localStorage.removeItem("khmer-life-helper-goal");
+      localStorage.removeItem("khmer-life-helper-nextstep-state");
+    } catch {
+      // Ignore storage errors
+    }
 
+    setErrorMessage("");
     setGoal("");
     setStarted(false);
     setShowPlan(false);
@@ -896,6 +934,43 @@ function NextStep() {
   }
 
   function translateQuestionOption(option) {
+    if (!option) return "";
+
+    const canonicalKeys = new Set([
+      "year1",
+      "year2",
+      "year3",
+      "year4",
+      "graduated",
+      "noExperience",
+      "schoolProjects",
+      "volunteer",
+      "partTime",
+      "workExperience",
+      "less3h",
+      "h3to5",
+      "h5to10",
+      "h10plus",
+      "completeBeginner",
+      "beginner",
+      "intermediate",
+      "advanced",
+      "procrastinate",
+      "forgetLessons",
+      "hardToUnderstand",
+      "notEnoughPractice",
+      "lackMotivation",
+      "justStarted",
+      "less25",
+      "p25to50",
+      "p50to75",
+      "more75",
+    ]);
+
+    if (canonicalKeys.has(option)) {
+      return t(`nextStep.options.${option}`);
+    }
+
     const optionMap = {
       "Year 1": "nextStep.options.year1",
       "Year 2": "nextStep.options.year2",
@@ -1037,6 +1112,21 @@ function NextStep() {
 
       <section className="py-5 bg-light">
         <div className="container">
+          {errorMessage && (
+            <div className="alert alert-danger d-flex align-items-center justify-content-between mb-4" role="alert">
+              <span>
+                <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                {errorMessage}
+              </span>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label={t("common.close")}
+                onClick={() => setErrorMessage("")}
+              ></button>
+            </div>
+          )}
+
           {!started && (
             <>
               <Reveal className="text-center mb-5">

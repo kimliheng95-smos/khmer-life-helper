@@ -1,13 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../context/useLanguage";
 import PageHero from "../components/PageHero";
 import { ProgressRing } from "../components/Motion";
+import CVPreviewPaper from "../components/CVPreviewPaper";
+import {
+  CV_TEMPLATES,
+  CV_TEMPLATE_IDS,
+  SAMPLE_CV_DATA,
+} from "../data/cvTemplates";
 
-function CVBuilder() {
-  const { t } = useLanguage();
-  const [accent, setAccent] = useState("blue");
-
-  const initialCV = {
+function createInitialCV() {
+  return {
     fullName: "",
     jobTitle: "",
     phone: "",
@@ -16,6 +19,14 @@ function CVBuilder() {
     website: "",
     photo: "",
     summary: "",
+    objective: "",
+    personalInfo: {
+      gender: "",
+      dob: "",
+      maritalStatus: "",
+      nationality: "",
+      pob: "",
+    },
 
     education: [
       {
@@ -47,9 +58,98 @@ function CVBuilder() {
     ],
 
     languages: [""],
-  };
 
-  const [cv, setCv] = useState(initialCV);
+    references: [
+      {
+        name: "",
+        role: "",
+        phone: "",
+        email: "",
+      },
+    ],
+  };
+}
+
+function CVBuilder() {
+  const { t } = useLanguage();
+  const [template, setTemplate] = useState(function () {
+    try {
+      const saved = localStorage.getItem("khmer-life-helper-cv-template");
+      return CV_TEMPLATE_IDS.includes(saved) ? saved : "navy-gold";
+    } catch {
+      return "navy-gold";
+    }
+  });
+  const [accent, setAccent] = useState(function () {
+    try {
+      return localStorage.getItem("khmer-life-helper-cv-accent") || "blue";
+    } catch {
+      return "blue";
+    }
+  });
+  const [photoError, setPhotoError] = useState("");
+  const [showPersonalExtra, setShowPersonalExtra] = useState(false);
+
+  const [cv, setCv] = useState(function () {
+    const initial = createInitialCV();
+    try {
+      const saved = localStorage.getItem("khmer-life-helper-cv");
+      if (!saved) return initial;
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...initial,
+          ...parsed,
+          personalInfo: {
+            ...initial.personalInfo,
+            ...(parsed.personalInfo && typeof parsed.personalInfo === "object"
+              ? parsed.personalInfo
+              : {}),
+          },
+          references:
+            Array.isArray(parsed.references) && parsed.references.length > 0
+              ? parsed.references
+              : initial.references,
+        };
+      }
+      return initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  useEffect(
+    function () {
+      try {
+        localStorage.setItem("khmer-life-helper-cv", JSON.stringify(cv));
+      } catch {
+        // Ignore storage quota errors (e.g. very large profile photo)
+      }
+    },
+    [cv],
+  );
+
+  useEffect(
+    function () {
+      try {
+        localStorage.setItem("khmer-life-helper-cv-template", template);
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    [template],
+  );
+
+  useEffect(
+    function () {
+      try {
+        localStorage.setItem("khmer-life-helper-cv-accent", accent);
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    [accent],
+  );
 
   // =========================
   // PERSONAL INFORMATION
@@ -61,6 +161,18 @@ function CVBuilder() {
     setCv((previousCv) => ({
       ...previousCv,
       [name]: value,
+    }));
+  }
+
+  function handlePersonalInfoChange(event) {
+    const { name, value } = event.target;
+
+    setCv((previousCv) => ({
+      ...previousCv,
+      personalInfo: {
+        ...previousCv.personalInfo,
+        [name]: value,
+      },
     }));
   }
 
@@ -76,10 +188,12 @@ function CVBuilder() {
     }
 
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
+      setPhotoError(t("ui.cv.invalidImage"));
+      event.target.value = "";
       return;
     }
 
+    setPhotoError("");
     const reader = new FileReader();
 
     reader.onload = function () {
@@ -93,6 +207,7 @@ function CVBuilder() {
   }
 
   function removePhoto() {
+    setPhotoError("");
     setCv((previousCv) => ({
       ...previousCv,
       photo: "",
@@ -298,6 +413,54 @@ function CVBuilder() {
   }
 
   // =========================
+  // REFERENCES
+  // =========================
+
+  function handleReferenceChange(index, event) {
+    const { name, value } = event.target;
+
+    setCv((previousCv) => {
+      const references = [...(previousCv.references || [])];
+      references[index] = {
+        ...references[index],
+        [name]: value,
+      };
+      return {
+        ...previousCv,
+        references,
+      };
+    });
+  }
+
+  function addReference() {
+    setCv((previousCv) => ({
+      ...previousCv,
+      references: [
+        ...(previousCv.references || []),
+        { name: "", role: "", phone: "", email: "" },
+      ],
+    }));
+  }
+
+  function removeReference(index) {
+    setCv((previousCv) => ({
+      ...previousCv,
+      references: (previousCv.references || []).filter((_, i) => i !== index),
+    }));
+  }
+
+  // =========================
+  // FILL SAMPLE CV
+  // =========================
+
+  function fillSampleCV() {
+    setCv((previousCv) => ({
+      ...SAMPLE_CV_DATA,
+      photo: previousCv.photo || SAMPLE_CV_DATA.photo,
+    }));
+  }
+
+  // =========================
   // CLEAR CV
   // =========================
 
@@ -308,47 +471,14 @@ function CVBuilder() {
       return;
     }
 
-    setCv({
-      fullName: "",
-      jobTitle: "",
-      phone: "",
-      email: "",
-      location: "",
-      website: "",
-      photo: "",
-      summary: "",
+    setPhotoError("");
+    try {
+      localStorage.removeItem("khmer-life-helper-cv");
+    } catch {
+      // Ignore storage errors
+    }
 
-      education: [
-        {
-          school: "",
-          degree: "",
-          year: "",
-          description: "",
-        },
-      ],
-
-      skills: [""],
-
-      projects: [
-        {
-          name: "",
-          description: "",
-          technologies: "",
-          link: "",
-        },
-      ],
-
-      experience: [
-        {
-          company: "",
-          position: "",
-          duration: "",
-          description: "",
-        },
-      ],
-
-      languages: [""],
-    });
+    setCv(createInitialCV());
   }
 
   // =========================
@@ -358,6 +488,11 @@ function CVBuilder() {
   function printCV() {
     window.print();
   }
+
+  const activeTemplate = useMemo(
+    () => CV_TEMPLATES.find((tpl) => tpl.id === template) || CV_TEMPLATES[0],
+    [template],
+  );
 
   const completeness = useMemo(() => {
     const checks = [
@@ -429,6 +564,127 @@ function CVBuilder() {
       />
 
       <div className="container pt-5">
+        {/* =========================
+            TEMPLATE STYLE SELECTOR
+        ========================= */}
+        <section className="cv-template-picker-card p-3 p-md-4 mb-4">
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+              <h4 className="fw-bold mb-1">
+                <i className="bi bi-palette2 text-primary me-2"></i>
+                {t("cvBuilder.templatePicker.title")}
+              </h4>
+              <p className="text-secondary small mb-0">
+                {t("cvBuilder.templatePicker.subtitle")}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold"
+              onClick={fillSampleCV}
+            >
+              <i className="bi bi-magic me-1"></i>
+              {t("cvBuilder.buttons.fillSample")}
+            </button>
+          </div>
+
+          <div className="cv-template-grid">
+            {CV_TEMPLATES.map((tpl) => {
+              const isSelected = template === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`cv-template-option ${isSelected ? "is-active" : ""}`}
+                  onClick={() => {
+                    setTemplate(tpl.id);
+                    if (tpl.id === "bilingual-dark-header") {
+                      setShowPersonalExtra(true);
+                    }
+                  }}
+                >
+                  {isSelected && (
+                    <span className="cv-tpl-check" aria-hidden="true">
+                      <i className="bi bi-check-lg"></i>
+                    </span>
+                  )}
+
+                  <div className="cv-tpl-thumb" data-thumb={tpl.id}>
+                    {tpl.id === "classic" ? (
+                      <div className="cv-tpl-thumb-main">
+                        <div
+                          className="cv-tpl-thumb-banner"
+                          style={{ background: tpl.accent, borderBottom: `2px solid ${tpl.primary}` }}
+                        ></div>
+                        <div className="cv-tpl-thumb-lines" style={{ color: tpl.primary }}>
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div
+                          className="cv-tpl-thumb-side"
+                          style={{
+                            background: tpl.sidebarBg,
+                            color: tpl.sidebarText,
+                          }}
+                        >
+                          <div className="cv-tpl-thumb-photo"></div>
+                          <div className="cv-tpl-thumb-lines">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                          </div>
+                        </div>
+                        <div
+                          className="cv-tpl-thumb-main"
+                          style={{
+                            background: tpl.mainBg,
+                            color: tpl.primary,
+                          }}
+                        >
+                          {(tpl.id === "slate-split" ||
+                            tpl.id === "bilingual-dark-header" ||
+                            tpl.id === "taupe-editorial") && (
+                            <div
+                              className="cv-tpl-thumb-banner"
+                              style={{
+                                background:
+                                  tpl.id === "taupe-editorial" ? tpl.accent : tpl.primary,
+                              }}
+                            ></div>
+                          )}
+                          {(tpl.id === "navy-gold" || tpl.id === "cobalt-wave") && (
+                            <div
+                              className="cv-tpl-thumb-corner"
+                              style={{ background: tpl.primary }}
+                            ></div>
+                          )}
+                          <div className="cv-tpl-thumb-lines">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <span className="cv-tpl-thumb-name">{t(tpl.nameKey)}</span>
+                  <span className="cv-tpl-thumb-tag">
+                    #{tpl.number} • {t(tpl.tagKey)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         <div className="row g-4">
           {/* =========================
               LEFT - FORM
@@ -438,7 +694,7 @@ function CVBuilder() {
             <div className="card border-0 shadow-sm">
               <div className="card-body p-4">
                 {/* FORM HEADER */}
-                <div className="d-flex justify-content-between align-items-center mb-4">
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                   <div>
                     <h4 className="fw-bold mb-1">
                       {t("cvBuilder.form.title")}
@@ -520,6 +776,13 @@ function CVBuilder() {
                         onChange={handlePhotoChange}
                       />
 
+                      {photoError && (
+                        <div className="text-danger small mt-2" role="alert">
+                          <i className="bi bi-exclamation-circle me-1"></i>
+                          {photoError}
+                        </div>
+                      )}
+
                       {cv.photo && (
                         <button
                           type="button"
@@ -599,6 +862,99 @@ function CVBuilder() {
                   />
                 </div>
 
+                {/* OPTIONAL BILINGUAL PERSONAL INFO */}
+                <div className="border rounded-3 p-3 mb-4 bg-light bg-opacity-50">
+                  <button
+                    type="button"
+                    className="btn btn-link text-decoration-none text-dark fw-bold p-0 w-100 d-flex justify-content-between align-items-center"
+                    onClick={() => setShowPersonalExtra((prev) => !prev)}
+                  >
+                    <span>
+                      <i className="bi bi-person-vcard me-2 text-primary"></i>
+                      {t("cvBuilder.sections.personalExtra")}
+                    </span>
+                    <i
+                      className={`bi ${
+                        showPersonalExtra ? "bi-chevron-up" : "bi-chevron-down"
+                      }`}
+                    ></i>
+                  </button>
+
+                  {showPersonalExtra && (
+                    <div className="row g-2 mt-2">
+                      <div className="col-6">
+                        <label className="form-label small fw-semibold mb-1">
+                          {t("cvBuilder.fields.gender")}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          name="gender"
+                          value={cv.personalInfo?.gender || ""}
+                          placeholder={t("cvBuilder.placeholders.gender")}
+                          onChange={handlePersonalInfoChange}
+                        />
+                      </div>
+
+                      <div className="col-6">
+                        <label className="form-label small fw-semibold mb-1">
+                          {t("cvBuilder.fields.dob")}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          name="dob"
+                          value={cv.personalInfo?.dob || ""}
+                          placeholder={t("cvBuilder.placeholders.dob")}
+                          onChange={handlePersonalInfoChange}
+                        />
+                      </div>
+
+                      <div className="col-6">
+                        <label className="form-label small fw-semibold mb-1">
+                          {t("cvBuilder.fields.maritalStatus")}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          name="maritalStatus"
+                          value={cv.personalInfo?.maritalStatus || ""}
+                          placeholder={t("cvBuilder.placeholders.maritalStatus")}
+                          onChange={handlePersonalInfoChange}
+                        />
+                      </div>
+
+                      <div className="col-6">
+                        <label className="form-label small fw-semibold mb-1">
+                          {t("cvBuilder.fields.nationality")}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          name="nationality"
+                          value={cv.personalInfo?.nationality || ""}
+                          placeholder={t("cvBuilder.placeholders.nationality")}
+                          onChange={handlePersonalInfoChange}
+                        />
+                      </div>
+
+                      <div className="col-12">
+                        <label className="form-label small fw-semibold mb-1">
+                          {t("cvBuilder.fields.pob")}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          name="pob"
+                          value={cv.personalInfo?.pob || ""}
+                          placeholder={t("cvBuilder.placeholders.pob")}
+                          onChange={handlePersonalInfoChange}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* SUMMARY */}
                 <h5 className="fw-bold border-bottom pb-2">
                   {t("cvBuilder.sections.summary")}
@@ -607,10 +963,26 @@ function CVBuilder() {
                 <div className="mb-4">
                   <textarea
                     className="form-control"
-                    rows="5"
+                    rows="4"
                     name="summary"
                     value={cv.summary}
                     placeholder={t("cvBuilder.placeholders.summary")}
+                    onChange={handleChange}
+                  ></textarea>
+                </div>
+
+                {/* CAREER OBJECTIVE */}
+                <h5 className="fw-bold border-bottom pb-2">
+                  {t("cvBuilder.sections.objective")}
+                </h5>
+
+                <div className="mb-4">
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    name="objective"
+                    value={cv.objective || ""}
+                    placeholder={t("cvBuilder.placeholders.objective")}
                     onChange={handleChange}
                   ></textarea>
                 </div>
@@ -928,6 +1300,91 @@ function CVBuilder() {
                     )}
                   </div>
                 ))}
+
+                {/* =========================
+                    REFERENCES
+                ========================= */}
+
+                <div className="d-flex justify-content-between align-items-center mb-3 mt-4">
+                  <h5 className="fw-bold mb-0">
+                    {t("cvBuilder.sections.references")}
+                  </h5>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={addReference}
+                    title={t("cvBuilder.buttons.add")}
+                  >
+                    <i className="bi bi-plus"></i>
+                  </button>
+                </div>
+
+                {(cv.references || []).map((ref, index) => (
+                  <div className="border rounded p-3 mb-3" key={index}>
+                    <div className="d-flex justify-content-between mb-2">
+                      <strong>
+                        {t("cvBuilder.labels.reference")} {index + 1}
+                      </strong>
+
+                      {(cv.references || []).length > 1 && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger btn-sm"
+                          onClick={() => removeReference(index)}
+                          title={t("cvBuilder.buttons.remove")}
+                        >
+                          <i className="bi bi-trash"></i>
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      type="text"
+                      className="form-control mb-2"
+                      name="name"
+                      value={ref.name}
+                      placeholder={t("cvBuilder.placeholders.refName")}
+                      onChange={(event) => handleReferenceChange(index, event)}
+                    />
+
+                    <input
+                      type="text"
+                      className="form-control mb-2"
+                      name="role"
+                      value={ref.role}
+                      placeholder={t("cvBuilder.placeholders.refRole")}
+                      onChange={(event) => handleReferenceChange(index, event)}
+                    />
+
+                    <div className="row g-2">
+                      <div className="col-6">
+                        <input
+                          type="text"
+                          className="form-control"
+                          name="phone"
+                          value={ref.phone}
+                          placeholder={t("cvBuilder.placeholders.phone")}
+                          onChange={(event) =>
+                            handleReferenceChange(index, event)
+                          }
+                        />
+                      </div>
+                      <div className="col-6">
+                        <input
+                          type="text"
+                          className="form-control"
+                          name="email"
+                          value={ref.email}
+                          placeholder={t("cvBuilder.placeholders.email")}
+                          onChange={(event) =>
+                            handleReferenceChange(index, event)
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -942,28 +1399,31 @@ function CVBuilder() {
                 <div>
                   <h5 className="fw-bold mb-0">{t("cvBuilder.preview.title")}</h5>
                   <small className="text-secondary">
-                    {t("cvBuilder.preview.live")}
+                    {t("cvBuilder.preview.live")} • #{activeTemplate.number}{" "}
+                    {t(activeTemplate.nameKey)}
                   </small>
                 </div>
 
-                <div className="d-flex align-items-center gap-3">
-                  <div className="d-flex align-items-center gap-2">
-                    <small className="text-secondary fw-semibold">
-                      {t("ui.cv.accentColor")}:
-                    </small>
-                    {accentThemes.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-label={item.label}
-                        className={`cv-accent-dot ${
-                          accent === item.id ? "is-active" : ""
-                        }`}
-                        style={{ backgroundColor: item.color }}
-                        onClick={() => setAccent(item.id)}
-                      />
-                    ))}
-                  </div>
+                <div className="d-flex align-items-center gap-3 flex-wrap">
+                  {template === "classic" && (
+                    <div className="d-flex align-items-center gap-2">
+                      <small className="text-secondary fw-semibold">
+                        {t("ui.cv.accentColor")}:
+                      </small>
+                      {accentThemes.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={item.label}
+                          className={`cv-accent-dot ${
+                            accent === item.id ? "is-active" : ""
+                          }`}
+                          style={{ backgroundColor: item.color }}
+                          onClick={() => setAccent(item.id)}
+                        />
+                      ))}
+                    </div>
+                  )}
 
                   <button type="button" className="btn btn-dark" onClick={printCV}>
                     <i className="bi bi-printer me-2"></i>
@@ -973,214 +1433,12 @@ function CVBuilder() {
               </div>
 
               {/* CV PAPER */}
-
-              <div className="cv-paper" data-accent={accent}>
-              {/* HEADER */}
-
-              <div className="cv-header">
-                {cv.photo && (
-                  <img
-                    src={cv.photo}
-                    alt={t("cvBuilder.fields.photo")}
-                    className="cv-profile-photo"
-                  />
-                )}
-
-                <h1>{cv.fullName || t("cvBuilder.preview.yourName")}</h1>
-
-                <h4>
-                  {cv.jobTitle || t("cvBuilder.preview.professionalTitle")}
-                </h4>
-
-                <div className="cv-contact">
-                  {cv.phone && (
-                    <span>
-                      <i className="bi bi-telephone me-1"></i>
-                      {cv.phone}
-                    </span>
-                  )}
-
-                  {cv.email && (
-                    <span>
-                      <i className="bi bi-envelope me-1"></i>
-                      {cv.email}
-                    </span>
-                  )}
-
-                  {cv.location && (
-                    <span>
-                      <i className="bi bi-geo-alt me-1"></i>
-                      {cv.location}
-                    </span>
-                  )}
-
-                  {cv.website && (
-                    <span>
-                      <i className="bi bi-link-45deg me-1"></i>
-                      {cv.website}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* SUMMARY */}
-
-              {cv.summary && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.profile")}</h3>
-
-                  <p>{cv.summary}</p>
-                </section>
-              )}
-
-              {/* EDUCATION */}
-
-              {cv.education.some((item) => item.school || item.degree) && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.education")}</h3>
-
-                  {cv.education.map((item, index) => {
-                    if (!item.school && !item.degree) {
-                      return null;
-                    }
-
-                    return (
-                      <div className="cv-item" key={index}>
-                        <div className="cv-item-top">
-                          <div>
-                            <h4>
-                              {item.degree ||
-                                t("cvBuilder.preview.placeholders.degree")}
-                            </h4>
-
-                            <strong>
-                              {item.school ||
-                                t("cvBuilder.preview.placeholders.school")}
-                            </strong>
-                          </div>
-
-                          <span>{item.year}</span>
-                        </div>
-
-                        {item.description && <p>{item.description}</p>}
-                      </div>
-                    );
-                  })}
-                </section>
-              )}
-
-              {/* SKILLS */}
-
-              {cv.skills.some((skill) => skill.trim() !== "") && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.skills")}</h3>
-
-                  <div className="cv-skills">
-                    {cv.skills.map((skill, index) => {
-                      if (!skill.trim()) {
-                        return null;
-                      }
-
-                      return <span key={index}>{skill}</span>;
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* PROJECTS */}
-
-              {cv.projects.some(
-                (project) => project.name || project.description,
-              ) && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.projects")}</h3>
-
-                  {cv.projects.map((project, index) => {
-                    if (!project.name && !project.description) {
-                      return null;
-                    }
-
-                    return (
-                      <div className="cv-item" key={index}>
-                        <h4>
-                          {project.name ||
-                            t("cvBuilder.preview.placeholders.project")}
-                        </h4>
-
-                        {project.description && <p>{project.description}</p>}
-
-                        {project.technologies && (
-                          <p className="cv-tech">
-                            <strong>
-                              {t("cvBuilder.preview.technologies")}:
-                            </strong>{" "}
-                            {project.technologies}
-                          </p>
-                        )}
-
-                        {project.link && (
-                          <p className="cv-link">{project.link}</p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </section>
-              )}
-
-              {/* EXPERIENCE */}
-
-              {cv.experience.some((item) => item.company || item.position) && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.experience")}</h3>
-
-                  {cv.experience.map((item, index) => {
-                    if (!item.company && !item.position) {
-                      return null;
-                    }
-
-                    return (
-                      <div className="cv-item" key={index}>
-                        <div className="cv-item-top">
-                          <div>
-                            <h4>
-                              {item.position ||
-                                t("cvBuilder.preview.placeholders.position")}
-                            </h4>
-
-                            <strong>
-                              {item.company ||
-                                t("cvBuilder.preview.placeholders.company")}
-                            </strong>
-                          </div>
-
-                          <span>{item.duration}</span>
-                        </div>
-
-                        {item.description && <p>{item.description}</p>}
-                      </div>
-                    );
-                  })}
-                </section>
-              )}
-
-              {/* LANGUAGES */}
-
-              {cv.languages.some((language) => language.trim() !== "") && (
-                <section className="cv-section">
-                  <h3>{t("cvBuilder.preview.sections.languages")}</h3>
-
-                  <div className="cv-languages">
-                    {cv.languages.map((language, index) => {
-                      if (!language.trim()) {
-                        return null;
-                      }
-
-                      return <span key={index}>{language}</span>;
-                    })}
-                  </div>
-                </section>
-              )}
-            </div>
+              <CVPreviewPaper
+                cv={cv}
+                template={template}
+                accent={accent}
+                t={t}
+              />
             </div>
           </div>
         </div>

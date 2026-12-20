@@ -1,136 +1,43 @@
--- ====================== 1. student ======================
-CREATE TABLE student (
-    id INT PRIMARY KEY,
-    name VARCHAR(100),
-    gender ENUM('F', 'M'),
-    dob DATE,
-    phone VARCHAR(20)
-);
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090f20"/>
+      <stop offset="55%" stop-color="#111c3a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="55%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
 
-INSERT INTO student VALUES
-(1, 'Bopha', 'F', '2005-03-15', '012345678'),
-(2, 'Sokha', 'M', '2004-11-20', '098765432'),
-(3, 'Dara', 'M', '2005-07-08', '011223344');
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="280" fill="url(#orb1)"/>
+  <circle cx="220" cy="540" r="260" fill="url(#orb2)"/>
 
--- ====================== 2. teacher ======================
-CREATE TABLE teacher (
-    id INT PRIMARY KEY,
-    name VARCHAR(100),
-    gender ENUM('F', 'M'),
-    phone VARCHAR(20),
-    subject VARCHAR(50)
-);
+  <rect x="64" y="64" width="1072" height="502" rx="32" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.14"/>
 
-INSERT INTO teacher VALUES
-(1, 'Mr. Vannak', 'M', '012111222', 'Mathematics'),
-(2, 'Ms. Sreyneang', 'F', '012333444', 'English'),
-(3, 'Mr. Piseth', 'M', '012555666', 'Khmer');
+  <rect x="112" y="130" width="96" height="96" rx="24" fill="#2563eb"/>
+  <path d="M160 148c-3.3 0-6 2.7-6 6v12.8l-13.8 23.8c-1.8 3.2.5 7 4.1 7h31.4c3.6 0 5.9-3.8 4.1-7l-13.8-23.8V154c0-3.3-2.7-6-6-6z" fill="#ffffff"/>
+  <circle cx="160" cy="157" r="5" fill="#ffffff"/>
+  <rect x="145" y="202" width="30" height="5" rx="2.5" fill="#93c5fd"/>
 
--- ====================== 3. class ======================
-CREATE TABLE class (
-    id INT PRIMARY KEY,
-    class_name VARCHAR(50),
-    room VARCHAR(20),
-    year INT
-);
+  <rect x="112" y="256" width="290" height="40" rx="20" fill="#2563eb" fill-opacity="0.2" stroke="#60a5fa" stroke-opacity="0.4"/>
+  <circle cx="136" cy="276" r="6" fill="#10b981"/>
+  <text x="154" y="282" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="700" fill="#93c5fd">STUDENT · CAREER · LIFE</text>
 
-INSERT INTO class VALUES
-(1, 'Grade 10A', 'Room 101', 2025),
-(2, 'Grade 10B', 'Room 102', 2025),
-(3, 'Grade 11A', 'Room 201', 2025);
+  <text x="112" y="366" font-family="system-ui,-apple-system,sans-serif" font-size="68" font-weight="800" fill="#ffffff">Khmer Life Helper</text>
+  <text x="112" y="424" font-family="system-ui,-apple-system,sans-serif" font-size="30" font-weight="500" fill="#cbd5e1">Find Your Next Step — Practical Tools for Cambodian Youth</text>
 
--- ====================== 4. subject ======================
-CREATE TABLE subject (
-    id INT PRIMARY KEY,
-    subject_name VARCHAR(100),
-    subject_code VARCHAR(20)
-);
-
-INSERT INTO subject VALUES
-(1, 'Mathematics', 'MATH'),
-(2, 'English', 'ENG'),
-(3, 'Khmer', 'KHM');
-
--- ====================== 5. enrollment ======================
-CREATE TABLE enrollment (
-    id INT PRIMARY KEY,
-    student_id INT,
-    class_id INT,
-    enroll_date DATE DEFAULT (CURRENT_DATE)
-);
-
-INSERT INTO enrollment (id, student_id, class_id) VALUES
-(1, 1, 1),
-(2, 2, 1),
-(3, 3, 2);
-
-
-
--------->>>>
-
-tv krom tor
-
--- ====================== 6. score ======================
-CREATE TABLE score (
-    id INT PRIMARY KEY,
-    student_id INT,
-    subject_id INT,
-    score DECIMAL(5,2),
-    exam_date DATE DEFAULT (CURRENT_DATE)
-);
-
-INSERT INTO score (id, student_id, subject_id, score) VALUES
-(1, 1, 1, 85.50),
-(2, 1, 2, 78.00),
-(3, 2, 1, 92.25);
-
--- ====================== 7. attendance ======================
-CREATE TABLE attendance (
-    id INT PRIMARY KEY,
-    student_id INT,
-    class_id INT,
-    date DATE DEFAULT (CURRENT_DATE),
-    status ENUM('present', 'absent', 'late')
-);
-
-INSERT INTO attendance (id, student_id, class_id, status) VALUES
-(1, 1, 1, 'present'),
-(2, 2, 1, 'late'),
-(3, 3, 2, 'absent');
-
--- ====================== 8. parent ======================
-CREATE TABLE parent (
-    id INT PRIMARY KEY,
-    name VARCHAR(100),
-    phone VARCHAR(20),
-    relationship ENUM('father', 'mother', 'guardian')
-);
-
-INSERT INTO parent VALUES
-(1, 'Mr. Sok', '012999888', 'father'),
-(2, 'Mrs. Chan', '012777666', 'mother'),
-(3, 'Mr. Lim', '012555444', 'guardian');
-
--- ====================== 9. student_parent ======================
-CREATE TABLE student_parent (
-    student_id INT,
-    parent_id INT
-);
-
-INSERT INTO student_parent VALUES
-(1, 1),
-(1, 2),
-(2, 3);
-
--- ====================== 10. user_account ======================
-CREATE TABLE user_account (
-    id INT PRIMARY KEY,
-    username VARCHAR(50),
-    password VARCHAR(100),
-    role ENUM('admin', 'teacher', 'student')
-);
-
-INSERT INTO user_account VALUES
-(1, 'admin', 'admin123', 'admin'),
-(2, 'vannak', 'teacher123', 'teacher'),
-(3, 'bopha', 'student123', 'student');
+  <rect x="112" y="468" width="180" height="6" rx="3" fill="url(#accent)"/>
+  <text x="112" y="516" font-family="system-ui,-apple-system,sans-serif" font-size="21" fill="#94a3b8">12+ Interactive Tools · 12-Week Roadmaps · Bilingual EN &amp; ខ្មែរ</text>
+</svg>

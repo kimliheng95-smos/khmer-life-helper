@@ -11,27 +11,24 @@ const translations = {
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(function () {
-    const savedLanguage = localStorage.getItem("khmer-life-helper-language");
-
-    return savedLanguage === "kh" ? "kh" : "en";
+    try {
+      const savedLanguage = localStorage.getItem("khmer-life-helper-language");
+      return savedLanguage === "kh" ? "kh" : "en";
+    } catch {
+      return "en";
+    }
   });
 
   useEffect(
     function () {
-      localStorage.setItem("khmer-life-helper-language", language);
-
-      // Remove old language classes
-      document.body.classList.remove("english");
-      document.body.classList.remove("khmer");
-
-      // Add current language class
-      if (language === "kh") {
-        document.body.classList.add("khmer");
-      } else {
-        document.body.classList.add("english");
+      try {
+        localStorage.setItem("khmer-life-helper-language", language);
+      } catch {
+        // Ignore storage errors in restricted environments
       }
 
-      // Set HTML language
+      document.body.classList.remove("english", "khmer");
+      document.body.classList.add(language === "kh" ? "khmer" : "english");
       document.documentElement.lang = language === "kh" ? "km" : "en";
     },
     [language],
@@ -44,6 +41,10 @@ export function LanguageProvider({ children }) {
   }
 
   function t(key) {
+    if (typeof key !== "string" || !key) {
+      return "";
+    }
+
     const keys = key.split(".");
     let value = translations[language];
 
@@ -51,7 +52,7 @@ export function LanguageProvider({ children }) {
       value = value?.[item];
     }
 
-    return value || key;
+    return typeof value === "string" ? value : key;
   }
 
   return (
@@ -66,4 +67,3 @@ export function LanguageProvider({ children }) {
     </LanguageContext.Provider>
   );
 }
-

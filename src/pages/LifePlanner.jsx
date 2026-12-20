@@ -58,6 +58,34 @@ function LifePlanner() {
     setPlan(null);
   }
 
+  function getTimeLabel(value) {
+    if (!value) return t("lifePlanner.result.notSet");
+    const map = {
+      None: "lifePlanner.time.none",
+      "15 minutes": "lifePlanner.time.15m",
+      "30 minutes": "lifePlanner.time.30m",
+      "1 hour": "lifePlanner.time.1h",
+      "1+ hour": "lifePlanner.time.1hPlus",
+      "2 hours": "lifePlanner.time.2h",
+      "3 hours": "lifePlanner.time.3h",
+      "3+ hours": "lifePlanner.time.3hPlus",
+      "4+ hours": "lifePlanner.time.4h",
+    };
+    return map[value] ? t(map[value]) : value;
+  }
+
+  function getSleepLabel(value) {
+    if (!value) return t("lifePlanner.result.notSet");
+    const map = {
+      "6 hours": "lifePlanner.sleep.6h",
+      "7 hours": "lifePlanner.sleep.7h",
+      "8 hours": "lifePlanner.sleep.8h",
+      "9 hours": "lifePlanner.sleep.9h",
+      "10+ hours": "lifePlanner.sleep.10h",
+    };
+    return map[value] ? t(map[value]) : value;
+  }
+
   return (
     <main className="life-planner-page pb-5">
       <PageHero
@@ -369,9 +397,7 @@ function LifePlanner() {
                           {t("lifePlanner.result.study")}
                         </span>
 
-                        <strong>
-                          {plan.study || t("lifePlanner.result.notSet")}
-                        </strong>
+                        <strong>{getTimeLabel(plan.study)}</strong>
                       </div>
 
                       <div className="list-group-item px-0 d-flex justify-content-between">
@@ -380,9 +406,7 @@ function LifePlanner() {
                           {t("lifePlanner.result.work")}
                         </span>
 
-                        <strong>
-                          {plan.work || t("lifePlanner.result.notSet")}
-                        </strong>
+                        <strong>{getTimeLabel(plan.work)}</strong>
                       </div>
 
                       <div className="list-group-item px-0 d-flex justify-content-between">
@@ -391,9 +415,7 @@ function LifePlanner() {
                           {t("lifePlanner.result.exercise")}
                         </span>
 
-                        <strong>
-                          {plan.exercise || t("lifePlanner.result.notSet")}
-                        </strong>
+                        <strong>{getTimeLabel(plan.exercise)}</strong>
                       </div>
 
                       <div className="list-group-item px-0 d-flex justify-content-between">
@@ -402,9 +424,7 @@ function LifePlanner() {
                           {t("lifePlanner.result.personal")}
                         </span>
 
-                        <strong>
-                          {plan.personal || t("lifePlanner.result.notSet")}
-                        </strong>
+                        <strong>{getTimeLabel(plan.personal)}</strong>
                       </div>
 
                       <div className="list-group-item px-0 d-flex justify-content-between">
@@ -413,9 +433,7 @@ function LifePlanner() {
                           {t("lifePlanner.result.sleep")}
                         </span>
 
-                        <strong>
-                          {plan.sleep || t("lifePlanner.result.notSet")}
-                        </strong>
+                        <strong>{getSleepLabel(plan.sleep)}</strong>
                       </div>
                     </div>
 

@@ -176,11 +176,13 @@ function SEO() {
     setMeta("twitter:title", data.title);
     setMeta("twitter:description", data.description);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo({
+        top: 0,
+        behavior: "auto",
+      });
+    }
+  }, [location.pathname, location.hash]);
 
   return null;
 }

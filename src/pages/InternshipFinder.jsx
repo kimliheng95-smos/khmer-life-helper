@@ -157,10 +157,9 @@ function InternshipFinder() {
     return t(`internshipFinder.types.${typeKeys[value]}`);
   }
 
-  function getInternshipText(internship, type) {
-    return t(
-      `internshipFinder.internships.${internship[type]}`
-    );
+  function getInternshipText(internship, kind) {
+    const suffix = kind === "titleKey" ? "title" : "description";
+    return t(`internshipFinder.internships.${internship[kind]}.${suffix}`);
   }
 
   const filteredInternships = internships.filter(function (
@@ -178,10 +177,13 @@ function InternshipFinder() {
       "descriptionKey"
     ).toLowerCase();
 
+    const translatedField = getFieldText(internship.field).toLowerCase();
+
     const matchesSearch =
       translatedTitle.includes(searchText) ||
       internship.company.toLowerCase().includes(searchText) ||
       internship.field.toLowerCase().includes(searchText) ||
+      translatedField.includes(searchText) ||
       translatedDescription.includes(searchText) ||
       internship.skills.some(function (skill) {
         return skill.toLowerCase().includes(searchText);
@@ -407,10 +409,10 @@ function InternshipFinder() {
 
                   return (
                     <div
-                      className={`card border-0 shadow-sm rounded-4 klh-hover-lift ${
+                      className={`card shadow-sm rounded-4 klh-hover-lift ${
                         isSelected
-                          ? "border border-warning"
-                          : ""
+                          ? "border border-2 border-warning"
+                          : "border-0"
                       }`}
                       key={internship.id}
                     >

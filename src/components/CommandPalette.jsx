@@ -44,41 +44,56 @@ function CommandPalette({ isOpen, onClose }) {
     });
   }, [items, query]);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const timer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 30);
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
-
-  const handleSelect = (item) => {
-    if (!item) return;
-    navigate(item.to);
+  const closePalette = () => {
     setQuery("");
     setActiveIndex(0);
     onClose();
   };
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 30);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.clearTimeout(timer);
+    };
+  }, [isOpen]);
+
+  const safeActiveIndex =
+    filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : 0;
+
+  const handleSelect = (item) => {
+    if (!item) return;
+    navigate(item.to);
+    closePalette();
+  };
+
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
-      onClose();
+      closePalette();
       return;
     }
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((prev) =>
-        filtered.length > 0 ? (prev + 1) % filtered.length : 0,
+      setActiveIndex(
+        filtered.length > 0 ? (safeActiveIndex + 1) % filtered.length : 0,
       );
       return;
     }
 
     if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((prev) =>
+      setActiveIndex(
         filtered.length > 0
-          ? (prev - 1 + filtered.length) % filtered.length
+          ? (safeActiveIndex - 1 + filtered.length) % filtered.length
           : 0,
       );
       return;
@@ -86,7 +101,7 @@ function CommandPalette({ isOpen, onClose }) {
 
     if (event.key === "Enter" && filtered.length > 0) {
       event.preventDefault();
-      handleSelect(filtered[activeIndex] || filtered[0]);
+      handleSelect(filtered[safeActiveIndex] || filtered[0]);
     }
   };
 
@@ -99,7 +114,7 @@ function CommandPalette({ isOpen, onClose }) {
       aria-modal="true"
       aria-label={t("ui.search.title")}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) closePalette();
       }}
     >
       <div className="klh-cmd-modal" onKeyDown={handleKeyDown}>
@@ -119,7 +134,7 @@ function CommandPalette({ isOpen, onClose }) {
           <button
             type="button"
             className="klh-cmd-esc"
-            onClick={onClose}
+            onClick={closePalette}
             aria-label={t("common.close")}
           >
             ESC
@@ -134,7 +149,7 @@ function CommandPalette({ isOpen, onClose }) {
             </div>
           ) : (
             filtered.map((item, index) => {
-              const active = index === activeIndex;
+              const active = index === safeActiveIndex;
               return (
                 <button
                   key={item.id + item.to}

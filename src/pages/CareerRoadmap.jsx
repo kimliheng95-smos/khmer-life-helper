@@ -294,6 +294,7 @@ function CareerRoadmap() {
                           className="form-select form-select-lg"
                           value={form.career}
                           onChange={handleChange}
+                          required
                         >
                           <option value="">
                             {t("careerRoadmap.form.careerPlaceholder")}
@@ -331,6 +332,7 @@ function CareerRoadmap() {
                           className="form-select form-select-lg"
                           value={form.level}
                           onChange={handleChange}
+                          required
                         >
                           <option value="">
                             {t("careerRoadmap.form.levelPlaceholder")}
@@ -364,6 +366,7 @@ function CareerRoadmap() {
                           className="form-select form-select-lg"
                           value={form.goal}
                           onChange={handleChange}
+                          required
                         >
                           <option value="">
                             {t("careerRoadmap.form.goalPlaceholder")}
@@ -397,6 +400,7 @@ function CareerRoadmap() {
                           className="form-select form-select-lg"
                           value={form.time}
                           onChange={handleChange}
+                          required
                         >
                           <option value="">
                             {t("careerRoadmap.form.timePlaceholder")}

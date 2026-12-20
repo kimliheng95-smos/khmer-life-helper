@@ -19,97 +19,94 @@ function LearningRoadmap() {
   const roadmapData = {
     "Web Development": [
       {
-        title: t("learningRoadmap.steps.web.htmlCss.title"),
-        description: t("learningRoadmap.steps.web.htmlCss.description"),
+        titleKey: "learningRoadmap.steps.web.htmlCss.title",
+        descriptionKey: "learningRoadmap.steps.web.htmlCss.description",
       },
       {
-        title: t("learningRoadmap.steps.web.javascript.title"),
-        description: t("learningRoadmap.steps.web.javascript.description"),
+        titleKey: "learningRoadmap.steps.web.javascript.title",
+        descriptionKey: "learningRoadmap.steps.web.javascript.description",
       },
       {
-        title: t("learningRoadmap.steps.web.responsive.title"),
-        description: t("learningRoadmap.steps.web.responsive.description"),
+        titleKey: "learningRoadmap.steps.web.responsive.title",
+        descriptionKey: "learningRoadmap.steps.web.responsive.description",
       },
       {
-        title: t("learningRoadmap.steps.web.gitGithub.title"),
-        description: t("learningRoadmap.steps.web.gitGithub.description"),
+        titleKey: "learningRoadmap.steps.web.gitGithub.title",
+        descriptionKey: "learningRoadmap.steps.web.gitGithub.description",
       },
       {
-        title: t("learningRoadmap.steps.web.react.title"),
-        description: t("learningRoadmap.steps.web.react.description"),
+        titleKey: "learningRoadmap.steps.web.react.title",
+        descriptionKey: "learningRoadmap.steps.web.react.description",
       },
     ],
 
     "App Development": [
       {
-        title: t("learningRoadmap.steps.app.programming.title"),
-        description: t("learningRoadmap.steps.app.programming.description"),
+        titleKey: "learningRoadmap.steps.app.programming.title",
+        descriptionKey: "learningRoadmap.steps.app.programming.description",
       },
       {
-        title: t("learningRoadmap.steps.app.dart.title"),
-        description: t("learningRoadmap.steps.app.dart.description"),
+        titleKey: "learningRoadmap.steps.app.dart.title",
+        descriptionKey: "learningRoadmap.steps.app.dart.description",
       },
       {
-        title: t("learningRoadmap.steps.app.flutter.title"),
-        description: t("learningRoadmap.steps.app.flutter.description"),
+        titleKey: "learningRoadmap.steps.app.flutter.title",
+        descriptionKey: "learningRoadmap.steps.app.flutter.description",
       },
       {
-        title: t("learningRoadmap.steps.app.apiFirebase.title"),
-        description: t("learningRoadmap.steps.app.apiFirebase.description"),
+        titleKey: "learningRoadmap.steps.app.apiFirebase.title",
+        descriptionKey: "learningRoadmap.steps.app.apiFirebase.description",
       },
       {
-        title: t("learningRoadmap.steps.app.projects.title"),
-        description: t("learningRoadmap.steps.app.projects.description"),
+        titleKey: "learningRoadmap.steps.app.projects.title",
+        descriptionKey: "learningRoadmap.steps.app.projects.description",
       },
     ],
 
     "UI/UX Design": [
       {
-        title: t("learningRoadmap.steps.uiux.fundamentals.title"),
-        description: t("learningRoadmap.steps.uiux.fundamentals.description"),
+        titleKey: "learningRoadmap.steps.uiux.fundamentals.title",
+        descriptionKey: "learningRoadmap.steps.uiux.fundamentals.description",
       },
       {
-        title: t("learningRoadmap.steps.uiux.figma.title"),
-        description: t("learningRoadmap.steps.uiux.figma.description"),
+        titleKey: "learningRoadmap.steps.uiux.figma.title",
+        descriptionKey: "learningRoadmap.steps.uiux.figma.description",
       },
       {
-        title: t("learningRoadmap.steps.uiux.research.title"),
-        description: t("learningRoadmap.steps.uiux.research.description"),
+        titleKey: "learningRoadmap.steps.uiux.research.title",
+        descriptionKey: "learningRoadmap.steps.uiux.research.description",
       },
       {
-        title: t("learningRoadmap.steps.uiux.wireframes.title"),
-        description: t("learningRoadmap.steps.uiux.wireframes.description"),
+        titleKey: "learningRoadmap.steps.uiux.wireframes.title",
+        descriptionKey: "learningRoadmap.steps.uiux.wireframes.description",
       },
       {
-        title: t("learningRoadmap.steps.uiux.portfolio.title"),
-        description: t("learningRoadmap.steps.uiux.portfolio.description"),
+        titleKey: "learningRoadmap.steps.uiux.portfolio.title",
+        descriptionKey: "learningRoadmap.steps.uiux.portfolio.description",
       },
     ],
 
     "MIS / Business Technology": [
       {
-        title: t("learningRoadmap.steps.mis.business.title"),
-        description: t("learningRoadmap.steps.mis.business.description"),
+        titleKey: "learningRoadmap.steps.mis.business.title",
+        descriptionKey: "learningRoadmap.steps.mis.business.description",
       },
       {
-        title: t("learningRoadmap.steps.mis.database.title"),
-        description: t("learningRoadmap.steps.mis.database.description"),
+        titleKey: "learningRoadmap.steps.mis.database.title",
+        descriptionKey: "learningRoadmap.steps.mis.database.description",
       },
       {
-        title: t("learningRoadmap.steps.mis.informationSystems.title"),
-        description: t(
+        titleKey: "learningRoadmap.steps.mis.informationSystems.title",
+        descriptionKey:
           "learningRoadmap.steps.mis.informationSystems.description",
-        ),
       },
       {
-        title: t("learningRoadmap.steps.mis.businessAnalysis.title"),
-        description: t(
-          "learningRoadmap.steps.mis.businessAnalysis.description",
-        ),
+        titleKey: "learningRoadmap.steps.mis.businessAnalysis.title",
+        descriptionKey: "learningRoadmap.steps.mis.businessAnalysis.description",
       },
       {
-        title: t("learningRoadmap.steps.mis.projects.title"),
-        description: t("learningRoadmap.steps.mis.projects.description"),
+        titleKey: "learningRoadmap.steps.mis.projects.title",
+        descriptionKey: "learningRoadmap.steps.mis.projects.description",
       },
     ],
   };
@@ -523,11 +520,11 @@ function LearningRoadmap() {
                                       : ""
                                   }`}
                                 >
-                                  {step.title}
+                                  {t(step.titleKey)}
                                 </h6>
 
                                 <p className="text-secondary small mb-0">
-                                  {step.description}
+                                  {t(step.descriptionKey)}
                                 </p>
                               </div>
                             </div>

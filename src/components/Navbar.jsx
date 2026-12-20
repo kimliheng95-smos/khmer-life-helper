@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import Collapse from "bootstrap/js/dist/collapse";
+import Dropdown from "bootstrap/js/dist/dropdown";
 import { useLanguage } from "../context/useLanguage";
 import { TOOLS_CATALOG } from "../data/toolsCatalog";
 
@@ -20,14 +22,20 @@ function Navbar({ onOpenSearch }) {
   useEffect(() => {
     const menuEl = document.getElementById("navbarMenu");
     if (menuEl && menuEl.classList.contains("show")) {
-      const toggler = document.querySelector('[data-bs-target="#navbarMenu"]');
-      toggler?.click();
+      const instance = Collapse.getInstance(menuEl) || new Collapse(menuEl, { toggle: false });
+      instance.hide();
     }
+
+    document
+      .querySelectorAll('.klh-navbar [data-bs-toggle="dropdown"].show')
+      .forEach((toggleEl) => {
+        Dropdown.getInstance(toggleEl)?.hide();
+      });
   }, [location.pathname]);
 
   return (
     <nav
-      className={`navbar navbar-expand-lg sticky-top klh-navbar ${
+      className={`navbar navbar-expand-xl sticky-top klh-navbar ${
         scrolled ? "is-scrolled" : ""
       }`}
     >
@@ -142,7 +150,7 @@ function Navbar({ onOpenSearch }) {
                   aria-label={t("ui.search.title")}
                 >
                   <i className="bi bi-search"></i>
-                  <span className="d-lg-none">{t("ui.nav.search")}</span>
+                  <span className="d-xl-none">{t("ui.nav.search")}</span>
                   <kbd className="d-none d-xl-inline">Ctrl K</kbd>
                 </button>
               </li>
