@@ -563,7 +563,10 @@ function CVBuilder() {
         }
       />
 
-      <div className="container pt-5">
+      <div
+        className="container-xxl px-3 px-lg-4 pt-5"
+        style={{ maxWidth: "1400px" }}
+      >
         {/* =========================
             TEMPLATE STYLE SELECTOR
         ========================= */}
@@ -624,6 +627,68 @@ function CVBuilder() {
                           <span></span>
                         </div>
                       </div>
+                    ) : tpl.id === "midnight-card" ? (
+                      <div
+                        className="w-100 h-100 d-flex flex-column"
+                        style={{ background: tpl.sidebarBg }}
+                      >
+                        <div style={{ height: "13px", background: tpl.sidebarBg }} />
+                        <div className="d-flex flex-grow-1" style={{ minHeight: 0 }}>
+                          <div
+                            className="cv-tpl-thumb-side"
+                            style={{ background: tpl.sidebarBg, color: tpl.sidebarText }}
+                          >
+                            <div className="cv-tpl-thumb-photo" style={{ borderRadius: "4px" }}></div>
+                            <div className="cv-tpl-thumb-lines">
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                          <div
+                            className="cv-tpl-thumb-main"
+                            style={{
+                              background: tpl.mainBg,
+                              borderTopLeftRadius: "10px",
+                              color: tpl.primary,
+                            }}
+                          >
+                            <div className="cv-tpl-thumb-lines">
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : tpl.id === "sage-minimal" ? (
+                      <div className="w-100 h-100 d-flex flex-column">
+                        <div className="d-flex flex-grow-1" style={{ minHeight: 0 }}>
+                          <div
+                            className="cv-tpl-thumb-side"
+                            style={{ background: tpl.sidebarBg, color: tpl.sidebarText }}
+                          >
+                            <div className="cv-tpl-thumb-photo" style={{ borderRadius: "2px" }}></div>
+                            <div className="cv-tpl-thumb-lines">
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                          <div
+                            className="cv-tpl-thumb-main"
+                            style={{ background: tpl.mainBg, color: tpl.accent }}
+                          >
+                            <div
+                              className="cv-tpl-thumb-banner"
+                              style={{ background: tpl.primary }}
+                            ></div>
+                            <div className="cv-tpl-thumb-lines">
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                        </div>
+                        <div style={{ height: "7px", background: tpl.primary }} />
+                      </div>
                     ) : (
                       <>
                         <div
@@ -631,6 +696,7 @@ function CVBuilder() {
                           style={{
                             background: tpl.sidebarBg,
                             color: tpl.sidebarText,
+                            border: tpl.id === "blush-framed" ? `1px solid ${tpl.accent}` : undefined,
                           }}
                         >
                           <div className="cv-tpl-thumb-photo"></div>
@@ -644,12 +710,18 @@ function CVBuilder() {
                           className="cv-tpl-thumb-main"
                           style={{
                             background: tpl.mainBg,
-                            color: tpl.primary,
+                            color:
+                              tpl.id === "blush-framed" || tpl.id === "mauve-chevron"
+                                ? tpl.accent
+                                : tpl.primary,
                           }}
                         >
                           {(tpl.id === "slate-split" ||
                             tpl.id === "bilingual-dark-header" ||
-                            tpl.id === "taupe-editorial") && (
+                            tpl.id === "taupe-editorial" ||
+                            tpl.id === "blush-framed" ||
+                            tpl.id === "charcoal-ribbon" ||
+                            tpl.id === "mauve-chevron") && (
                             <div
                               className="cv-tpl-thumb-banner"
                               style={{
@@ -690,7 +762,7 @@ function CVBuilder() {
               LEFT - FORM
           ========================= */}
 
-          <div className="col-lg-5 cv-form-area">
+          <div className="col-lg-5 col-xl-4 cv-form-area">
             <div className="card border-0 shadow-sm">
               <div className="card-body p-4">
                 {/* FORM HEADER */}
@@ -1393,7 +1465,7 @@ function CVBuilder() {
               RIGHT - PREVIEW
           ========================= */}
 
-          <div className="col-lg-7">
+          <div className="col-lg-7 col-xl-8">
             <div className="cv-preview-wrapper">
               <div className="cv-preview-toolbar d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 p-3 bg-white rounded-4 border shadow-xs">
                 <div>

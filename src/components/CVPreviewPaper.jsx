@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from "react";
+import "../styles/cvTemplatesExtra.css";
+
 const KHMER_REGEX = /[\u1780-\u17FF\u19E0-\u19FF]/;
 
 function khmerLang(value) {
@@ -127,6 +130,13 @@ function ExperienceDescription({ text, className = "" }) {
 }
 
 function CVPreviewPaper({ cv, template, accent, t }) {
+  const frameRef = useRef(null);
+  const scalerRef = useRef(null);
+  const [fitMetrics, setFitMetrics] = useState({
+    scale: 1,
+    frameHeight: null,
+  });
+
   const displayName = cv.fullName || t("cvBuilder.preview.yourName");
   const displayTitle = cv.jobTitle || t("cvBuilder.preview.professionalTitle");
   const eduList = filterValidEducation(cv.education);
@@ -144,6 +154,79 @@ function CVPreviewPaper({ cv, template, accent, t }) {
     cv.website ? { icon: "bi-globe2", value: cv.website, labelKey: "website" } : null,
   ].filter(Boolean);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const measureOnePageFit = () => {
+      if (cancelled) return;
+      const paperEl = scalerRef.current?.querySelector(".cv-paper");
+      if (!paperEl) return;
+
+      const probe = document.createElement("div");
+      probe.setAttribute("data-cv-a4-probe", "true");
+      probe.style.cssText =
+        "position:fixed;left:-10000px;top:0;width:794px;visibility:hidden;pointer-events:none;z-index:-1;";
+      const clone = paperEl.cloneNode(true);
+      clone.style.minHeight = "0";
+      clone.style.height = "auto";
+      clone.style.width = "100%";
+      probe.appendChild(clone);
+      document.body.appendChild(probe);
+
+      const SAFE_A4_HEIGHT = 1075;
+      let nextScale = 1;
+
+      if (Math.ceil(clone.scrollHeight) > SAFE_A4_HEIGHT) {
+        let low = 0.45;
+        let high = 1.0;
+        for (let iter = 0; iter < 7; iter += 1) {
+          const mid = (low + high) / 2;
+          probe.style.width = `${Math.round(794 / mid)}px`;
+          const projected = Math.ceil(clone.scrollHeight) * mid;
+          if (projected <= SAFE_A4_HEIGHT) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        nextScale = Number(low.toFixed(4));
+      }
+
+      let nextFrameHeight = null;
+      if (window.innerWidth >= 992 && nextScale < 1 && frameRef.current) {
+        const frameWidth = frameRef.current.clientWidth || 794;
+        probe.style.width = `${Math.max(700, Math.round(frameWidth / nextScale))}px`;
+        const minPreScale = Math.ceil(1122 / nextScale);
+        const scaledHeight = Math.ceil(
+          Math.max(clone.scrollHeight, minPreScale) * nextScale,
+        );
+        nextFrameHeight = scaledHeight;
+      }
+
+      document.body.removeChild(probe);
+
+      setFitMetrics((prev) =>
+        Math.abs(prev.scale - nextScale) < 0.004 &&
+        prev.frameHeight === nextFrameHeight
+          ? prev
+          : { scale: nextScale, frameHeight: nextFrameHeight },
+      );
+    };
+
+    const rafId = window.requestAnimationFrame(measureOnePageFit);
+    window.addEventListener("beforeprint", measureOnePageFit);
+    window.addEventListener("resize", measureOnePageFit);
+    document.fonts?.ready?.then(measureOnePageFit);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("beforeprint", measureOnePageFit);
+      window.removeEventListener("resize", measureOnePageFit);
+    };
+  }, [cv, template, accent]);
+
+  function renderPaperContent() {
   /* =====================================================
      TEMPLATE 1: NAVY & GOLD TIMELINE (Style 01)
   ===================================================== */
@@ -1591,7 +1674,986 @@ function CVPreviewPaper({ cv, template, accent, t }) {
   }
 
   /* =====================================================
-     TEMPLATE 8: CLASSIC MINIMAL (Original single-column)
+     TEMPLATE 8: MIDNIGHT NAVY CARD (Style 08)
+  ===================================================== */
+  if (template === "midnight-card") {
+    const extraPersonal = [
+      { label: t("cvBuilder.fields.gender"), val: cv.gender },
+      { label: t("cvBuilder.fields.dob"), val: cv.dob },
+      { label: t("cvBuilder.fields.maritalStatus"), val: cv.maritalStatus },
+      { label: t("cvBuilder.fields.nationality"), val: cv.nationality },
+      { label: t("cvBuilder.fields.pob"), val: cv.pob },
+    ].filter((x) => x.val && x.val.trim());
+
+    return (
+      <div className="cv-paper cv-tpl cv-tpl-midnight-card cv-mid-sheet" data-template="midnight-card">
+        <header className="cv-mid-header">
+          <h1 lang={khmerLang(displayName)}>{displayName}</h1>
+          <div className="cv-mid-role" lang={khmerLang(displayTitle)}>
+            {displayTitle}
+          </div>
+        </header>
+
+        <div className="cv-mid-body">
+          <aside className="cv-mid-side">
+            <div className="cv-mid-photo-wrap">
+              <CvAvatar photo={cv.photo} name={cv.fullName} className="cv-mid-avatar" />
+            </div>
+
+            {(cv.summary || cv.objective || cv.phone || cv.email || cv.location || cv.website) && (
+              <section className="cv-mid-side-sec">
+                <div className="cv-mid-ribbon">{t("cvBuilder.preview.sections.aboutMe")}</div>
+                {cv.summary && (
+                  <p lang={khmerLang(cv.summary)} className="cv-mid-side-text">
+                    {cv.summary}
+                  </p>
+                )}
+                {cv.objective && (
+                  <p lang={khmerLang(cv.objective)} className="cv-mid-side-text cv-mid-obj">
+                    {cv.objective}
+                  </p>
+                )}
+
+                <div className="cv-mid-contact-list">
+                  {cv.phone && (
+                    <div className="cv-mid-contact-item">
+                      <span className="cv-mid-c-icon"><i className="bi bi-telephone-fill"></i></span>
+                      <span>{cv.phone}</span>
+                    </div>
+                  )}
+                  {cv.email && (
+                    <div className="cv-mid-contact-item">
+                      <span className="cv-mid-c-icon"><i className="bi bi-envelope-fill"></i></span>
+                      <span>{cv.email}</span>
+                    </div>
+                  )}
+                  {cv.location && (
+                    <div className="cv-mid-contact-item">
+                      <span className="cv-mid-c-icon"><i className="bi bi-geo-alt-fill"></i></span>
+                      <span lang={khmerLang(cv.location)}>{cv.location}</span>
+                    </div>
+                  )}
+                  {cv.website && (
+                    <div className="cv-mid-contact-item">
+                      <span className="cv-mid-c-icon"><i className="bi bi-globe2"></i></span>
+                      <span>{cv.website}</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {langList.length > 0 && (
+              <section className="cv-mid-side-sec">
+                <div className="cv-mid-ribbon">{t("cvBuilder.preview.sections.languages")}</div>
+                <ul className="cv-mid-bullets">
+                  {langList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={idx} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {skillList.length > 0 && (
+              <section className="cv-mid-side-sec">
+                <div className="cv-mid-ribbon">{t("cvBuilder.preview.sections.skills")}</div>
+                <ul className="cv-mid-bullets">
+                  {skillList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={idx} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {extraPersonal.length > 0 && (
+              <section className="cv-mid-side-sec">
+                <div className="cv-mid-ribbon">{t("cvBuilder.preview.sections.personalInfo")}</div>
+                <ul className="cv-mid-bullets cv-mid-extra-list">
+                  {extraPersonal.map((item, idx) => (
+                    <li key={idx} lang={khmerLang(item.val)}>
+                      <strong>{item.label}:</strong> {item.val}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
+
+          <main className="cv-mid-card">
+            {expList.length > 0 && (
+              <section className="cv-mid-main-sec">
+                <h2 className="cv-mid-main-title">{t("cvBuilder.preview.sections.experience")}</h2>
+                {expList.map((item, idx) => (
+                  <div className="cv-mid-entry" key={idx}>
+                    <div className="cv-mid-entry-head">
+                      <strong lang={khmerLang(item.position)}>
+                        {item.position || t("cvBuilder.preview.placeholders.position")}
+                      </strong>
+                      {item.duration && <span className="cv-mid-date">{item.duration}</span>}
+                    </div>
+                    <div className="cv-mid-company" lang={khmerLang(item.company)}>
+                      {item.company || t("cvBuilder.preview.placeholders.company")}
+                    </div>
+                    <ExperienceDescription text={item.description} />
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {eduList.length > 0 && (
+              <section className="cv-mid-main-sec">
+                <h2 className="cv-mid-main-title">{t("cvBuilder.preview.sections.education")}</h2>
+                {eduList.map((item, idx) => (
+                  <div className="cv-mid-entry" key={idx}>
+                    <div className="cv-mid-entry-head">
+                      <strong lang={khmerLang(item.school)}>
+                        {item.school || t("cvBuilder.preview.placeholders.school")}
+                      </strong>
+                      {item.year && <span className="cv-mid-date">{item.year}</span>}
+                    </div>
+                    <div className="cv-mid-edu-deg" lang={khmerLang(item.degree)}>
+                      {item.degree || t("cvBuilder.preview.placeholders.degree")}
+                    </div>
+                    {item.description && (
+                      <p lang={khmerLang(item.description)} className="cv-mid-desc">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {projList.length > 0 && (
+              <section className="cv-mid-main-sec">
+                <h2 className="cv-mid-main-title">{t("cvBuilder.preview.sections.projects")}</h2>
+                {projList.map((project, idx) => (
+                  <div className="cv-mid-entry" key={idx}>
+                    <div className="cv-mid-entry-head">
+                      <strong lang={khmerLang(project.name)}>
+                        {project.name || t("cvBuilder.preview.placeholders.project")}
+                      </strong>
+                    </div>
+                    {project.technologies && (
+                      <div className="cv-mid-edu-deg">{project.technologies}</div>
+                    )}
+                    {project.description && (
+                      <p lang={khmerLang(project.description)} className="cv-mid-desc">
+                        {project.description}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {refList.length > 0 && (
+              <section className="cv-mid-main-sec">
+                <h2 className="cv-mid-main-title">{t("cvBuilder.preview.sections.references")}</h2>
+                <div className="cv-ref-grid-2">
+                  {refList.map((ref, idx) => (
+                    <div className="cv-ref-card" key={idx}>
+                      <strong lang={khmerLang(ref.name)}>{ref.name}</strong>
+                      {ref.role && (
+                        <div className="cv-ref-role" lang={khmerLang(ref.role)}>
+                          {ref.role}
+                        </div>
+                      )}
+                      {ref.phone && <div>{ref.phone}</div>}
+                      {ref.email && <div>{ref.email}</div>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  /* =====================================================
+     TEMPLATE 9: BLUSH FRAMED ELEGANCE (Style 09)
+  ===================================================== */
+  if (template === "blush-framed") {
+    return (
+      <div className="cv-paper cv-tpl cv-tpl-blush-framed cv-blush-sheet" data-template="blush-framed">
+        <div className="cv-blush-top-band" aria-hidden="true"></div>
+        <div className="cv-blush-body">
+          <aside className="cv-blush-side">
+            <div className="cv-blush-photo-wrap">
+              <CvAvatar photo={cv.photo} name={cv.fullName} className="cv-blush-avatar" />
+            </div>
+
+            {(cv.phone || cv.email || cv.website || cv.location) && (
+              <div className="cv-blush-contacts">
+                {cv.phone && (
+                  <div className="cv-blush-contact-row">
+                    <span className="cv-blush-c-box"><i className="bi bi-telephone-fill"></i></span>
+                    <span>{cv.phone}</span>
+                  </div>
+                )}
+                {cv.email && (
+                  <div className="cv-blush-contact-row">
+                    <span className="cv-blush-c-box"><i className="bi bi-envelope-fill"></i></span>
+                    <span>{cv.email}</span>
+                  </div>
+                )}
+                {cv.website && (
+                  <div className="cv-blush-contact-row">
+                    <span className="cv-blush-c-box"><i className="bi bi-laptop"></i></span>
+                    <span>{cv.website}</span>
+                  </div>
+                )}
+                {cv.location && (
+                  <div className="cv-blush-contact-row">
+                    <span className="cv-blush-c-box"><i className="bi bi-geo-alt-fill"></i></span>
+                    <span lang={khmerLang(cv.location)}>{cv.location}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {eduList.length > 0 && (
+              <section className="cv-blush-side-sec">
+                <h3 className="cv-blush-side-strip">{t("cvBuilder.preview.sections.education")}</h3>
+                {eduList.map((item, idx) => (
+                  <div className="cv-blush-edu-item" key={idx}>
+                    <strong lang={khmerLang(item.degree)}>
+                      {item.degree || t("cvBuilder.preview.placeholders.degree")}
+                    </strong>
+                    <div lang={khmerLang(item.school)}>
+                      {item.school || t("cvBuilder.preview.placeholders.school")}
+                    </div>
+                    {item.year && <div className="cv-blush-edu-yr">{item.year}</div>}
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {skillList.length > 0 && (
+              <section className="cv-blush-side-sec">
+                <h3 className="cv-blush-side-strip">{t("cvBuilder.preview.sections.expertise")}</h3>
+                <ul className="cv-blush-plain-list">
+                  {skillList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={idx} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {langList.length > 0 && (
+              <section className="cv-blush-side-sec">
+                <h3 className="cv-blush-side-strip">{t("cvBuilder.preview.sections.languages")}</h3>
+                <ul className="cv-blush-plain-list">
+                  {langList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={idx} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </aside>
+
+          <main className="cv-blush-main">
+            <header className="cv-blush-header">
+              <h1 lang={khmerLang(displayName)}>{displayName}</h1>
+              <div className="cv-blush-subtitle" lang={khmerLang(displayTitle)}>
+                {displayTitle}
+              </div>
+            </header>
+
+            <div className="cv-blush-main-content">
+              {(cv.summary || cv.objective) && (
+                <section className="cv-blush-main-sec">
+                  <h2 className="cv-blush-main-heading">
+                    <i className="bi bi-person-circle"></i>
+                    <span>{t("cvBuilder.preview.sections.profile")}</span>
+                  </h2>
+                  {cv.summary && (
+                    <p lang={khmerLang(cv.summary)} className="cv-blush-para">
+                      {cv.summary}
+                    </p>
+                  )}
+                  {cv.objective && (
+                    <p lang={khmerLang(cv.objective)} className="cv-blush-para">
+                      {cv.objective}
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {expList.length > 0 && (
+                <section className="cv-blush-main-sec">
+                  <h2 className="cv-blush-main-heading">
+                    <i className="bi bi-briefcase-fill"></i>
+                    <span>{t("cvBuilder.preview.sections.workExperience")}</span>
+                  </h2>
+                  {expList.map((item, idx) => (
+                    <div className="cv-blush-exp-row" key={idx}>
+                      <div className="cv-blush-exp-date">{item.duration || ""}</div>
+                      <div className="cv-blush-exp-body">
+                        <strong lang={khmerLang(item.company)}>
+                          {item.company || t("cvBuilder.preview.placeholders.company")}
+                        </strong>
+                        <div className="cv-blush-exp-pos" lang={khmerLang(item.position)}>
+                          {item.position || t("cvBuilder.preview.placeholders.position")}
+                        </div>
+                        <ExperienceDescription text={item.description} />
+                      </div>
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {projList.length > 0 && (
+                <section className="cv-blush-main-sec">
+                  <h2 className="cv-blush-main-heading">
+                    <i className="bi bi-kanban"></i>
+                    <span>{t("cvBuilder.preview.sections.projects")}</span>
+                  </h2>
+                  {projList.map((project, idx) => (
+                    <div className="cv-blush-proj-item" key={idx}>
+                      <strong lang={khmerLang(project.name)}>
+                        {project.name || t("cvBuilder.preview.placeholders.project")}
+                      </strong>
+                      {project.technologies && (
+                        <div className="cv-blush-exp-pos">{project.technologies}</div>
+                      )}
+                      {project.description && (
+                        <p lang={khmerLang(project.description)} className="cv-blush-para">
+                          {project.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {refList.length > 0 && (
+                <section className="cv-blush-main-sec">
+                  <h2 className="cv-blush-main-heading">
+                    <i className="bi bi-journal-bookmark-fill"></i>
+                    <span>{t("cvBuilder.preview.sections.references")}</span>
+                  </h2>
+                  <div className="cv-ref-grid-2">
+                    {refList.map((ref, idx) => (
+                      <div className="cv-ref-card" key={idx}>
+                        <strong lang={khmerLang(ref.name)}>{ref.name}</strong>
+                        {ref.role && (
+                          <div className="cv-ref-role" lang={khmerLang(ref.role)}>
+                            {ref.role}
+                          </div>
+                        )}
+                        {ref.phone && <div>{ref.phone}</div>}
+                        {ref.email && <div>{ref.email}</div>}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  /* =====================================================
+     TEMPLATE 10: CHARCOAL FOLDED RIBBON (Style 10)
+  ===================================================== */
+  if (template === "charcoal-ribbon") {
+    return (
+      <div className="cv-paper cv-tpl cv-tpl-charcoal-ribbon cv-char-sheet" data-template="charcoal-ribbon">
+        <div className="cv-char-body">
+          <aside className="cv-char-side">
+            <div className="cv-char-arch">
+              <CvAvatar photo={cv.photo} name={cv.fullName} className="cv-char-avatar" />
+            </div>
+
+            {(cv.summary || cv.objective) && (
+              <section className="cv-char-side-sec">
+                <div className="cv-char-ribbon">{t("cvBuilder.preview.sections.aboutMe")}</div>
+                <div className="cv-char-side-pad">
+                  {cv.summary && (
+                    <p lang={khmerLang(cv.summary)} className="cv-char-side-text">
+                      {cv.summary}
+                    </p>
+                  )}
+                  {cv.objective && (
+                    <p lang={khmerLang(cv.objective)} className="cv-char-side-text">
+                      {cv.objective}
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {skillList.length > 0 && (
+              <section className="cv-char-side-sec">
+                <div className="cv-char-ribbon">{t("cvBuilder.preview.sections.expertise")}</div>
+                <div className="cv-char-side-pad">
+                  <ul className="cv-char-side-list">
+                    {skillList.map((raw, idx) => {
+                      const { label } = parseLevelItem(raw, idx);
+                      return (
+                        <li key={idx} lang={khmerLang(label)}>
+                          {label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </section>
+            )}
+
+            {langList.length > 0 && (
+              <section className="cv-char-side-sec">
+                <div className="cv-char-ribbon">{t("cvBuilder.preview.sections.languages")}</div>
+                <div className="cv-char-side-pad">
+                  <ul className="cv-char-side-list">
+                    {langList.map((raw, idx) => {
+                      const { label } = parseLevelItem(raw, idx);
+                      return (
+                        <li key={idx} lang={khmerLang(label)}>
+                          {label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </section>
+            )}
+
+            {(cv.email || cv.phone || cv.location || cv.website) && (
+              <section className="cv-char-side-sec">
+                <div className="cv-char-ribbon">{t("cvBuilder.preview.sections.contactMe")}</div>
+                <div className="cv-char-side-pad cv-char-contacts">
+                  {cv.email && <div>{cv.email}</div>}
+                  {cv.phone && <div>{cv.phone}</div>}
+                  {cv.location && <div lang={khmerLang(cv.location)}>{cv.location}</div>}
+                  {cv.website && <div>{cv.website}</div>}
+                </div>
+              </section>
+            )}
+          </aside>
+
+          <main className="cv-char-main">
+            <header className="cv-char-header">
+              <h1 lang={khmerLang(displayName)}>{displayName}</h1>
+              <div className="cv-char-subtitle" lang={khmerLang(displayTitle)}>
+                {displayTitle}
+              </div>
+            </header>
+
+            {eduList.length > 0 && (
+              <section className="cv-char-main-sec">
+                <div className="cv-char-banner">{t("cvBuilder.preview.sections.education")}</div>
+                <div className="cv-char-timeline">
+                  {eduList.map((item, idx) => (
+                    <div className="cv-char-tl-item" key={idx}>
+                      <span className="cv-char-tl-dot" aria-hidden="true"></span>
+                      <div className="cv-char-tl-content">
+                        <strong lang={khmerLang(item.degree)}>
+                          {item.degree || t("cvBuilder.preview.placeholders.degree")}
+                        </strong>
+                        <div className="cv-char-tl-sub">
+                          <span lang={khmerLang(item.school)}>
+                            {item.school || t("cvBuilder.preview.placeholders.school")}
+                          </span>
+                          {item.year && ` | ${item.year}`}
+                        </div>
+                        {item.description && (
+                          <p lang={khmerLang(item.description)} className="cv-char-desc">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {expList.length > 0 && (
+              <section className="cv-char-main-sec">
+                <div className="cv-char-banner">{t("cvBuilder.preview.sections.workExperience")}</div>
+                <div className="cv-char-timeline">
+                  {expList.map((item, idx) => (
+                    <div className="cv-char-tl-item" key={idx}>
+                      <span className="cv-char-tl-dot" aria-hidden="true"></span>
+                      <div className="cv-char-tl-content">
+                        <strong lang={khmerLang(item.position)}>
+                          {item.position || t("cvBuilder.preview.placeholders.position")}
+                        </strong>
+                        <div className="cv-char-tl-sub">
+                          <span lang={khmerLang(item.company)}>
+                            {item.company || t("cvBuilder.preview.placeholders.company")}
+                          </span>
+                          {item.duration && ` | ${item.duration}`}
+                        </div>
+                        <ExperienceDescription text={item.description} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {projList.length > 0 && (
+              <section className="cv-char-main-sec">
+                <div className="cv-char-banner">{t("cvBuilder.preview.sections.projects")}</div>
+                <div className="cv-char-timeline">
+                  {projList.map((project, idx) => (
+                    <div className="cv-char-tl-item" key={idx}>
+                      <span className="cv-char-tl-dot" aria-hidden="true"></span>
+                      <div className="cv-char-tl-content">
+                        <strong lang={khmerLang(project.name)}>
+                          {project.name || t("cvBuilder.preview.placeholders.project")}
+                        </strong>
+                        {project.technologies && (
+                          <div className="cv-char-tl-sub">{project.technologies}</div>
+                        )}
+                        {project.description && (
+                          <p lang={khmerLang(project.description)} className="cv-char-desc">
+                            {project.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {refList.length > 0 && (
+              <section className="cv-char-main-sec">
+                <div className="cv-char-banner">{t("cvBuilder.preview.sections.references")}</div>
+                <div className="cv-char-ref-wrap cv-ref-grid-2">
+                  {refList.map((ref, idx) => (
+                    <div className="cv-ref-card" key={idx}>
+                      <strong lang={khmerLang(ref.name)}>{ref.name}</strong>
+                      {ref.role && (
+                        <div className="cv-ref-role" lang={khmerLang(ref.role)}>
+                          {ref.role}
+                        </div>
+                      )}
+                      {ref.phone && <div>{ref.phone}</div>}
+                      {ref.email && <div>{ref.email}</div>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  /* =====================================================
+     TEMPLATE 11: DUSTY MAUVE CHEVRON (Style 11)
+  ===================================================== */
+  if (template === "mauve-chevron") {
+    return (
+      <div className="cv-paper cv-tpl cv-tpl-mauve-chevron cv-mauve-sheet" data-template="mauve-chevron">
+        <div className="cv-mauve-top-band" aria-hidden="true"></div>
+        <div className="cv-mauve-body">
+          <aside className="cv-mauve-side">
+            <div className="cv-mauve-photo-wrap">
+              <CvAvatar photo={cv.photo} name={cv.fullName} className="cv-mauve-avatar" />
+            </div>
+
+            {(cv.summary || cv.objective) && (
+              <section className="cv-mauve-side-sec">
+                <h3>{t("cvBuilder.preview.sections.profile")}</h3>
+                {cv.summary && (
+                  <p lang={khmerLang(cv.summary)} className="cv-mauve-side-text">
+                    {cv.summary}
+                  </p>
+                )}
+                {cv.objective && (
+                  <p lang={khmerLang(cv.objective)} className="cv-mauve-side-text">
+                    {cv.objective}
+                  </p>
+                )}
+              </section>
+            )}
+
+            {(cv.phone || cv.email || cv.location || cv.website) && (
+              <section className="cv-mauve-side-sec">
+                <h3>{t("cvBuilder.preview.sections.contactMe")}</h3>
+                <div className="cv-mauve-contact-list">
+                  {cv.phone && (
+                    <div className="cv-mauve-contact-item">
+                      <i className="bi bi-telephone-fill"></i>
+                      <span>{cv.phone}</span>
+                    </div>
+                  )}
+                  {cv.email && (
+                    <div className="cv-mauve-contact-item">
+                      <i className="bi bi-envelope-fill"></i>
+                      <span>{cv.email}</span>
+                    </div>
+                  )}
+                  {cv.location && (
+                    <div className="cv-mauve-contact-item">
+                      <i className="bi bi-geo-alt-fill"></i>
+                      <span lang={khmerLang(cv.location)}>{cv.location}</span>
+                    </div>
+                  )}
+                  {cv.website && (
+                    <div className="cv-mauve-contact-item">
+                      <i className="bi bi-globe2"></i>
+                      <span>{cv.website}</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {refList.length > 0 && (
+              <section className="cv-mauve-side-sec">
+                <h3>{t("cvBuilder.preview.sections.references")}</h3>
+                {refList.map((ref, idx) => (
+                  <div className="cv-mauve-ref" key={idx}>
+                    <strong lang={khmerLang(ref.name)}>{ref.name}</strong>
+                    {ref.role && <div lang={khmerLang(ref.role)}>{ref.role}</div>}
+                    {ref.phone && <div>{ref.phone}</div>}
+                    {ref.email && <div>{ref.email}</div>}
+                  </div>
+                ))}
+              </section>
+            )}
+          </aside>
+
+          <main className="cv-mauve-main">
+            <header className="cv-mauve-header">
+              <h1 lang={khmerLang(displayName)}>{displayName}</h1>
+              <div className="cv-mauve-subtitle" lang={khmerLang(displayTitle)}>
+                {displayTitle}
+              </div>
+            </header>
+
+            <div className="cv-mauve-main-content">
+              {eduList.length > 0 && (
+                <section className="cv-mauve-main-sec">
+                  <h2 className="cv-mauve-chev-heading">
+                    <span className="cv-mauve-chevron" aria-hidden="true"></span>
+                    <span>{t("cvBuilder.preview.sections.education")}</span>
+                  </h2>
+                  {eduList.map((item, idx) => (
+                    <div className="cv-mauve-entry" key={idx}>
+                      <div className="cv-mauve-entry-title" lang={khmerLang(item.school)}>
+                        {item.school || t("cvBuilder.preview.placeholders.school")}
+                      </div>
+                      <div className="cv-mauve-entry-sub" lang={khmerLang(item.degree)}>
+                        {item.degree || t("cvBuilder.preview.placeholders.degree")}
+                      </div>
+                      {item.year && <div className="cv-mauve-date">{item.year}</div>}
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {langList.length > 0 && (
+                <section className="cv-mauve-main-sec">
+                  <h2 className="cv-mauve-chev-heading">
+                    <span className="cv-mauve-chevron" aria-hidden="true"></span>
+                    <span>{t("cvBuilder.preview.sections.languages")}</span>
+                  </h2>
+                  <ul className="cv-mauve-plain-list">
+                    {langList.map((raw, idx) => {
+                      const { label } = parseLevelItem(raw, idx);
+                      return (
+                        <li key={idx} lang={khmerLang(label)}>
+                          {label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
+              {skillList.length > 0 && (
+                <section className="cv-mauve-main-sec">
+                  <h2 className="cv-mauve-chev-heading">
+                    <span className="cv-mauve-chevron" aria-hidden="true"></span>
+                    <span>{t("cvBuilder.preview.sections.skills")}</span>
+                  </h2>
+                  <ul className="cv-mauve-plain-list">
+                    {skillList.map((raw, idx) => {
+                      const { label } = parseLevelItem(raw, idx);
+                      return (
+                        <li key={idx} lang={khmerLang(label)}>
+                          {label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
+              {expList.length > 0 && (
+                <section className="cv-mauve-main-sec">
+                  <h2 className="cv-mauve-chev-heading">
+                    <span className="cv-mauve-chevron" aria-hidden="true"></span>
+                    <span>{t("cvBuilder.preview.sections.experience")}</span>
+                  </h2>
+                  {expList.map((item, idx) => (
+                    <div className="cv-mauve-entry" key={idx}>
+                      <div className="cv-mauve-entry-row">
+                        <span className="cv-mauve-entry-title" lang={khmerLang(item.company)}>
+                          {item.company || t("cvBuilder.preview.placeholders.company")}
+                        </span>
+                        {item.duration && <span className="cv-mauve-date">{item.duration}</span>}
+                      </div>
+                      <div className="cv-mauve-entry-sub" lang={khmerLang(item.position)}>
+                        {item.position || t("cvBuilder.preview.placeholders.position")}
+                      </div>
+                      <ExperienceDescription text={item.description} />
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {projList.length > 0 && (
+                <section className="cv-mauve-main-sec">
+                  <h2 className="cv-mauve-chev-heading">
+                    <span className="cv-mauve-chevron" aria-hidden="true"></span>
+                    <span>{t("cvBuilder.preview.sections.projects")}</span>
+                  </h2>
+                  {projList.map((project, idx) => (
+                    <div className="cv-mauve-entry" key={idx}>
+                      <div className="cv-mauve-entry-title" lang={khmerLang(project.name)}>
+                        {project.name || t("cvBuilder.preview.placeholders.project")}
+                      </div>
+                      {project.description && (
+                        <p lang={khmerLang(project.description)} className="cv-mauve-desc">
+                          {project.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  /* =====================================================
+     TEMPLATE 12: OLIVE SAGE MINIMAL (Style 12)
+  ===================================================== */
+  if (template === "sage-minimal") {
+    return (
+      <div className="cv-paper cv-tpl cv-tpl-sage-minimal cv-sage-sheet" data-template="sage-minimal">
+        <div className="cv-sage-grid">
+          <aside className="cv-sage-side">
+            <div className="cv-sage-photo-wrap">
+              <CvAvatar photo={cv.photo} name={cv.fullName} className="cv-sage-avatar" />
+            </div>
+
+            {(cv.summary || cv.objective) && (
+              <section className="cv-sage-side-sec">
+                <h3>{t("cvBuilder.preview.sections.profile")}</h3>
+                {cv.summary && (
+                  <p lang={khmerLang(cv.summary)} className="cv-sage-side-text">
+                    {cv.summary}
+                  </p>
+                )}
+                {cv.objective && (
+                  <p lang={khmerLang(cv.objective)} className="cv-sage-side-text">
+                    {cv.objective}
+                  </p>
+                )}
+              </section>
+            )}
+
+            {skillList.length > 0 && (
+              <section className="cv-sage-side-sec">
+                <h3>{t("cvBuilder.preview.sections.skills")}</h3>
+                <ul className="cv-sage-list">
+                  {skillList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={idx} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {projList.length > 0 && (
+              <section className="cv-sage-side-sec">
+                <h3>{t("cvBuilder.preview.sections.projects")}</h3>
+                <ul className="cv-sage-list">
+                  {projList.map((project, idx) => (
+                    <li key={`p-${idx}`} lang={khmerLang(project.name)}>
+                      <strong>{project.name}</strong>
+                      {project.technologies ? ` (${project.technologies})` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {langList.length > 0 && (
+              <section className="cv-sage-side-sec">
+                <h3>{t("cvBuilder.preview.sections.languages")}</h3>
+                <ul className="cv-sage-list">
+                  {langList.map((raw, idx) => {
+                    const { label } = parseLevelItem(raw, idx);
+                    return (
+                      <li key={`l-${idx}`} lang={khmerLang(label)}>
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </aside>
+
+          <main className="cv-sage-main">
+            <header className="cv-sage-header">
+              <h1 lang={khmerLang(displayName)}>{displayName}</h1>
+              <div className="cv-sage-subtitle" lang={khmerLang(displayTitle)}>
+                {displayTitle}
+              </div>
+            </header>
+
+            <div className="cv-sage-main-content">
+              {expList.length > 0 && (
+                <section className="cv-sage-main-sec">
+                  <h2 className="cv-sage-main-heading">
+                    {t("cvBuilder.preview.sections.workExperience")}
+                  </h2>
+                  {expList.map((item, idx) => (
+                    <div className="cv-sage-entry" key={idx}>
+                      <strong className="cv-sage-entry-title" lang={khmerLang(item.position)}>
+                        {item.position || t("cvBuilder.preview.placeholders.position")}
+                      </strong>
+                      <div className="cv-sage-entry-meta">
+                        <span lang={khmerLang(item.company)}>
+                          {item.company || t("cvBuilder.preview.placeholders.company")}
+                        </span>
+                        {item.duration && ` | ${item.duration}`}
+                      </div>
+                      <ExperienceDescription text={item.description} />
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {eduList.length > 0 && (
+                <section className="cv-sage-main-sec">
+                  <h2 className="cv-sage-main-heading">
+                    {t("cvBuilder.preview.sections.educationalHistory")}
+                  </h2>
+                  {eduList.map((item, idx) => (
+                    <div className="cv-sage-entry" key={idx}>
+                      <strong className="cv-sage-entry-title" lang={khmerLang(item.school)}>
+                        {item.school || t("cvBuilder.preview.placeholders.school")}
+                      </strong>
+                      <div className="cv-sage-entry-meta">
+                        <span lang={khmerLang(item.degree)}>
+                          {item.degree || t("cvBuilder.preview.placeholders.degree")}
+                        </span>
+                        {item.year && ` | ${item.year}`}
+                      </div>
+                      {item.description && (
+                        <p lang={khmerLang(item.description)} className="cv-sage-desc">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              {refList.length > 0 && (
+                <section className="cv-sage-main-sec">
+                  <h2 className="cv-sage-main-heading">
+                    {t("cvBuilder.preview.sections.references")}
+                  </h2>
+                  <div className="cv-ref-grid-2">
+                    {refList.map((ref, idx) => (
+                      <div className="cv-ref-card" key={idx}>
+                        <strong lang={khmerLang(ref.name)}>{ref.name}</strong>
+                        {ref.role && (
+                          <div className="cv-ref-role" lang={khmerLang(ref.role)}>
+                            {ref.role}
+                          </div>
+                        )}
+                        {ref.phone && <div>{ref.phone}</div>}
+                        {ref.email && <div>{ref.email}</div>}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </main>
+        </div>
+
+        {(cv.phone || cv.email || cv.website || cv.location) && (
+          <footer className="cv-sage-footer">
+            {cv.phone && (
+              <span>
+                <i className="bi bi-telephone-fill"></i>
+                {cv.phone}
+              </span>
+            )}
+            {cv.email && (
+              <span>
+                <i className="bi bi-envelope-fill"></i>
+                {cv.email}
+              </span>
+            )}
+            {cv.website && (
+              <span>
+                <i className="bi bi-globe2"></i>
+                {cv.website}
+              </span>
+            )}
+            {cv.location && !cv.website && (
+              <span lang={khmerLang(cv.location)}>
+                <i className="bi bi-geo-alt-fill"></i>
+                {cv.location}
+              </span>
+            )}
+          </footer>
+        )}
+      </div>
+    );
+  }
+
+  /* =====================================================
+     TEMPLATE 13: CLASSIC MINIMAL (Original single-column)
   ===================================================== */
   return (
     <div className="cv-paper" data-template="classic" data-accent={accent}>
@@ -1745,6 +2807,24 @@ function CVPreviewPaper({ cv, template, accent, t }) {
           </div>
         </section>
       )}
+    </div>
+  );
+  }
+
+  return (
+    <div
+      ref={frameRef}
+      className="cv-paper-frame"
+      style={{
+        "--cv-fit-scale": fitMetrics.scale,
+        height: fitMetrics.frameHeight
+          ? `${fitMetrics.frameHeight}px`
+          : undefined,
+      }}
+    >
+      <div className="cv-paper-scaler" ref={scalerRef}>
+        {renderPaperContent()}
+      </div>
     </div>
   );
 }

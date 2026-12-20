@@ -1,14 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import Collapse from "bootstrap/js/dist/collapse";
-import Dropdown from "bootstrap/js/dist/dropdown";
 import { useLanguage } from "../context/useLanguage";
 import { TOOLS_CATALOG } from "../data/toolsCatalog";
 
 function Navbar({ onOpenSearch }) {
   const { language, changeLanguage, t } = useLanguage();
   const location = useLocation();
+  const navRef = useRef(null);
+
   const [scrolled, setScrolled] = useState(false);
+  const [navMenu, setNavMenu] = useState({
+    mobile: false,
+    dropdown: null,
+    pathname: location.pathname,
+  });
+
+  const isCurrentPath = navMenu.pathname === location.pathname;
+  const mobileOpen = isCurrentPath ? navMenu.mobile : false;
+  const activeDropdown = isCurrentPath ? navMenu.dropdown : null;
+  const toolsOpen = activeDropdown === "tools";
+  const langOpen = activeDropdown === "lang";
 
   useEffect(() => {
     const onScroll = () => {
@@ -20,29 +31,64 @@ function Navbar({ onOpenSearch }) {
   }, []);
 
   useEffect(() => {
-    const menuEl = document.getElementById("navbarMenu");
-    if (menuEl && menuEl.classList.contains("show")) {
-      const instance = Collapse.getInstance(menuEl) || new Collapse(menuEl, { toggle: false });
-      instance.hide();
-    }
+    const handleOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setNavMenu((prev) => ({
+          ...prev,
+          mobile: false,
+          dropdown: null,
+        }));
+      }
+    };
 
-    document
-      .querySelectorAll('.klh-navbar [data-bs-toggle="dropdown"].show')
-      .forEach((toggleEl) => {
-        Dropdown.getInstance(toggleEl)?.hide();
-      });
-  }, [location.pathname]);
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setNavMenu((prev) => ({
+          ...prev,
+          mobile: false,
+          dropdown: null,
+        }));
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside, { passive: true });
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  function closeAllMenus() {
+    setNavMenu({
+      mobile: false,
+      dropdown: null,
+      pathname: location.pathname,
+    });
+  }
+
+  function handleSelectLanguage(nextLang) {
+    changeLanguage(nextLang);
+    closeAllMenus();
+  }
 
   return (
     <nav
+      ref={navRef}
       className={`navbar navbar-expand-xl sticky-top klh-navbar ${
         scrolled ? "is-scrolled" : ""
       }`}
     >
-      <div className="container">
+      <div
+        className="container-fluid px-3 px-xxl-5"
+        style={{ maxWidth: "1360px" }}
+      >
         <Link
           className="navbar-brand fw-bold d-flex align-items-center gap-2"
           to="/"
+          onClick={closeAllMenus}
         >
           <img
             src={`${import.meta.env.BASE_URL}logo.svg`}
@@ -57,40 +103,65 @@ function Navbar({ onOpenSearch }) {
         <button
           className="navbar-toggler border-0 shadow-none"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarMenu"
           aria-controls="navbarMenu"
-          aria-expanded="false"
+          aria-expanded={mobileOpen}
           aria-label="Toggle navigation"
+          onClick={() => {
+            setNavMenu({
+              mobile: !mobileOpen,
+              dropdown: null,
+              pathname: location.pathname,
+            });
+          }}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <div className="collapse navbar-collapse" id="navbarMenu">
-          <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <div
+          className={`collapse navbar-collapse ${mobileOpen ? "show" : ""}`}
+          id="navbarMenu"
+        >
+          <ul className="navbar-nav ms-auto align-items-xl-center gap-xl-1">
             <li className="nav-item">
-              <NavLink className="nav-link" to="/" end>
+              <NavLink
+                className="nav-link"
+                to="/"
+                end
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-house"></i>
                 <span>{t("navbar.home")}</span>
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/student">
+              <NavLink
+                className="nav-link"
+                to="/student"
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-mortarboard"></i>
                 <span>{t("navbar.student")}</span>
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/career">
+              <NavLink
+                className="nav-link"
+                to="/career"
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-briefcase"></i>
                 <span>{t("navbar.career")}</span>
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/life">
+              <NavLink
+                className="nav-link"
+                to="/life"
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-heart"></i>
                 <span>{t("navbar.life")}</span>
               </NavLink>
@@ -98,25 +169,42 @@ function Navbar({ onOpenSearch }) {
 
             <li className="nav-item dropdown">
               <button
-                className="nav-link dropdown-toggle border-0 bg-transparent"
+                className={`nav-link dropdown-toggle border-0 bg-transparent ${
+                  toolsOpen ? "show" : ""
+                }`}
                 type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
+                aria-expanded={toolsOpen}
+                aria-haspopup="true"
+                onClick={() => {
+                  setNavMenu((prev) => ({
+                    mobile:
+                      prev.pathname === location.pathname ? prev.mobile : false,
+                    dropdown: toolsOpen ? null : "tools",
+                    pathname: location.pathname,
+                  }));
+                }}
               >
                 <i className="bi bi-grid"></i>
                 <span>{t("ui.nav.tools")}</span>
               </button>
 
               <ul
-                className="dropdown-menu dropdown-menu-end"
-                style={{ minWidth: "270px", maxHeight: "72vh", overflowY: "auto" }}
+                className={`dropdown-menu dropdown-menu-end klh-tools-dropdown ${
+                  toolsOpen ? "show" : ""
+                }`}
               >
                 {TOOLS_CATALOG.map((tool) => (
                   <li key={tool.id}>
-                    <Link className="dropdown-item" to={tool.to}>
+                    <Link
+                      className={`dropdown-item ${
+                        location.pathname === tool.to ? "active" : ""
+                      }`}
+                      to={tool.to}
+                      onClick={closeAllMenus}
+                    >
                       <span
                         className={`d-inline-flex align-items-center justify-content-center rounded-2 bg-${tool.color}-subtle text-${tool.color}`}
-                        style={{ width: "28px", height: "28px", flexShrink: 0 }}
+                        style={{ width: "30px", height: "30px", flexShrink: 0 }}
                       >
                         <i className={`bi ${tool.icon}`}></i>
                       </span>
@@ -128,54 +216,79 @@ function Navbar({ onOpenSearch }) {
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/next-step">
+              <NavLink
+                className="nav-link"
+                to="/next-step"
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-compass"></i>
                 <span>{t("navbar.nextStep")}</span>
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/dashboard">
+              <NavLink
+                className="nav-link"
+                to="/dashboard"
+                onClick={closeAllMenus}
+              >
                 <i className="bi bi-speedometer2"></i>
                 <span>{t("navbar.dashboard")}</span>
               </NavLink>
             </li>
 
             {onOpenSearch && (
-              <li className="nav-item ms-lg-1">
+              <li className="nav-item ms-xl-1">
                 <button
                   type="button"
                   className="klh-search-trigger"
-                  onClick={onOpenSearch}
+                  onClick={() => {
+                    closeAllMenus();
+                    onOpenSearch();
+                  }}
                   aria-label={t("ui.search.title")}
                 >
                   <i className="bi bi-search"></i>
                   <span className="d-xl-none">{t("ui.nav.search")}</span>
-                  <kbd className="d-none d-xl-inline">Ctrl K</kbd>
+                  <kbd className="d-none d-xxl-inline">Ctrl K</kbd>
                 </button>
               </li>
             )}
 
             {/* Language Switcher */}
-            <li className="nav-item dropdown ms-lg-1">
+            <li className="nav-item dropdown ms-xl-1">
               <button
-                className="btn klh-lang-btn dropdown-toggle"
+                className={`btn klh-lang-btn dropdown-toggle ${
+                  langOpen ? "show" : ""
+                }`}
                 type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
+                aria-expanded={langOpen}
+                aria-haspopup="true"
+                onClick={() => {
+                  setNavMenu((prev) => ({
+                    mobile:
+                      prev.pathname === location.pathname ? prev.mobile : false,
+                    dropdown: langOpen ? null : "lang",
+                    pathname: location.pathname,
+                  }));
+                }}
               >
                 <i className="bi bi-translate me-1 text-primary"></i>
                 {language === "en" ? "EN" : "ខ្មែរ"}
               </button>
 
-              <ul className="dropdown-menu dropdown-menu-end">
+              <ul
+                className={`dropdown-menu dropdown-menu-end ${
+                  langOpen ? "show" : ""
+                }`}
+              >
                 <li>
                   <button
                     type="button"
                     className={`dropdown-item ${
                       language === "en" ? "active" : ""
                     }`}
-                    onClick={() => changeLanguage("en")}
+                    onClick={() => handleSelectLanguage("en")}
                   >
                     🇬🇧 English
                   </button>
@@ -187,7 +300,7 @@ function Navbar({ onOpenSearch }) {
                     className={`dropdown-item ${
                       language === "kh" ? "active" : ""
                     }`}
-                    onClick={() => changeLanguage("kh")}
+                    onClick={() => handleSelectLanguage("kh")}
                   >
                     🇰🇭 ខ្មែរ
                   </button>
@@ -195,8 +308,12 @@ function Navbar({ onOpenSearch }) {
               </ul>
             </li>
 
-            <li className="nav-item ms-lg-1">
-              <Link to="/next-step" className="btn klh-nav-cta">
+            <li className="nav-item ms-xl-1">
+              <Link
+                to="/next-step"
+                className="btn klh-nav-cta"
+                onClick={closeAllMenus}
+              >
                 {t("navbar.getStarted")}
                 <i className="bi bi-arrow-right ms-1"></i>
               </Link>

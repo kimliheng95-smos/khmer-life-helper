@@ -2116,12 +2116,12 @@ const en = {
     badge: "CV Builder",
     heroTitle: "Create Your CV",
     heroDescription:
-      "Build a professional CV quickly and easily with 7 modern templates and live A4 PDF export.",
+      "Build a professional CV quickly and easily with 12 modern templates and live A4 PDF export.",
 
     templatePicker: {
       title: "Choose Your CV Style",
       subtitle:
-        "Pick any of these 7 professional CV designs (+ Classic) — your data updates across every style instantly.",
+        "Pick any of these 12 professional CV designs (+ Classic) — your data updates across every style instantly.",
     },
 
     templates: {
@@ -2159,6 +2159,31 @@ const en = {
         name: "Khmer & EN Formal",
         tag: "Bilingual",
         desc: "Dark header banner with Khmer/EN dual headings and personal info.",
+      },
+      midnightCard: {
+        name: "Midnight Card",
+        tag: "Navy Pill",
+        desc: "Deep navy sidebar with white pill ribbons and curved main card.",
+      },
+      blushFramed: {
+        name: "Blush Framed",
+        tag: "Minimal Grid",
+        desc: "Soft blush header band, crisp framed sidebar, and split timeline.",
+      },
+      charcoalRibbon: {
+        name: "Charcoal Ribbon",
+        tag: "Folded 3D",
+        desc: "Charcoal slate column with folded ribbon tags and dot timeline.",
+      },
+      mauveChevron: {
+        name: "Mauve Chevron",
+        tag: "Soft Modern",
+        desc: "Dusty mauve sidebar paired with arrow-chevron section headers.",
+      },
+      sageMinimal: {
+        name: "Sage Editorial",
+        tag: "Classic Clean",
+        desc: "Olive-sage sidebar with serif header and bottom contact strip.",
       },
       classic: {
         name: "Classic Minimal",
@@ -2271,9 +2296,12 @@ const en = {
         summary: "SUMMARY",
         objective: "CAREER OBJECTIVE",
         contact: "CONTACT",
+        contactMe: "Contact Me",
         personalInfo: "PERSONAL INFO",
         education: "EDUCATION",
+        educationalHistory: "EDUCATIONAL HISTORY",
         skills: "SKILLS",
+        expertise: "Expertise",
         projects: "PROJECTS",
         experience: "EXPERIENCE",
         experiences: "EXPERIENCES",

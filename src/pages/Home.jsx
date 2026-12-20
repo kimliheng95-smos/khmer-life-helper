@@ -115,8 +115,6 @@ function Home() {
     },
   ];
 
-  const marqueeItems = [...TOOLS_CATALOG, ...TOOLS_CATALOG];
-
   return (
     <>
       {/* FLAGSHIP HERO */}
@@ -340,7 +338,7 @@ function Home() {
                       ))}
                     </div>
 
-                    <div className="d-flex align-items-center justify-content-between pt-2">
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2">
                       <small className="text-secondary">
                         <i className="bi bi-compass text-primary me-1"></i>
                         {t("home.journeyStart")}
@@ -348,7 +346,7 @@ function Home() {
 
                       <Link
                         to="/next-step"
-                        className="btn btn-primary btn-sm px-3 klh-arrow-hover"
+                        className="btn btn-primary btn-sm px-3 klh-arrow-hover flex-shrink-0"
                       >
                         {t("home.getStarted")}
                         <i className="bi bi-arrow-right ms-1"></i>
@@ -365,15 +363,24 @@ function Home() {
       {/* MARQUEE TOOL RIBBON */}
       <div className="klh-marquee-wrap" aria-label={t("ui.home.allToolsTitle")}>
         <div className="klh-marquee-track">
-          {marqueeItems.map((tool, index) => (
-            <Link
-              key={`${tool.id}-${index}`}
-              to={tool.to}
-              className="klh-marquee-pill"
+          {[0, 1].map((copyIndex) => (
+            <div
+              className="klh-marquee-group"
+              key={copyIndex}
+              aria-hidden={copyIndex === 1 || undefined}
             >
-              <i className={`bi ${tool.icon} text-${tool.color}`}></i>
-              <span>{t(tool.titleKey)}</span>
-            </Link>
+              {TOOLS_CATALOG.map((tool) => (
+                <Link
+                  key={`${copyIndex}-${tool.id}`}
+                  to={tool.to}
+                  tabIndex={copyIndex === 1 ? -1 : undefined}
+                  className="klh-marquee-pill"
+                >
+                  <i className={`bi ${tool.icon} text-${tool.color}`}></i>
+                  <span>{t(tool.titleKey)}</span>
+                </Link>
+              ))}
+            </div>
           ))}
         </div>
       </div>
