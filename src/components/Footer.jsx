@@ -6,9 +6,9 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <div className="container py-5">
-        <div className="row g-4">
-          <div className="col-lg-4">
+      <div className="klh-container py-5">
+        <div className="row g-4 g-lg-5 justify-content-between align-items-start">
+          <div className="col-lg-5">
             <h5 className="fw-bold d-flex align-items-center gap-2 text-white">
               <img
                 src={`${import.meta.env.BASE_URL}logo.svg`}
@@ -20,7 +20,7 @@ function Footer() {
               <span>Khmer Life Helper</span>
             </h5>
 
-            <p className="text-white-50 mt-3 mb-2 fw-medium">
+            <p className="text-white mt-3 mb-1 fw-semibold">
               {t("footer.tagline")}
             </p>
 
@@ -28,19 +28,12 @@ function Footer() {
               {t("footer.description")}
             </p>
 
-            {/* Author card */}
-            <div
-              className="d-inline-flex align-items-center gap-3 p-2 pe-3 rounded-4"
-              style={{
-                background: "rgba(255, 255, 255, 0.04)",
-                border: "1px solid rgba(148, 163, 184, 0.16)",
-              }}
-            >
+            <div className="d-inline-flex align-items-center gap-3 p-2 pe-3 rounded-4 footer-author-card">
               <img
                 src={`${import.meta.env.BASE_URL}author.jpg`}
                 alt="Kim Liheng"
-                width="44"
-                height="44"
+                width="42"
+                height="42"
                 className="rounded-circle"
                 style={{ objectFit: "cover" }}
               />
@@ -53,90 +46,34 @@ function Footer() {
             </div>
           </div>
 
-          <div className="col-6 col-md-3 col-lg-2">
-            <h6 className="fw-bold text-white">{t("footer.explore")}</h6>
-
+          <div className="col-6 col-md-4 col-lg-3">
+            <h6 className="fw-bold text-white">{t("footer.tools")}</h6>
             <ul className="footer-links">
               <li>
-                <Link to="/">{t("footer.links.home")}</Link>
-              </li>
-              <li>
-                <Link to="/student">{t("footer.links.student")}</Link>
-              </li>
-              <li>
-                <Link to="/career">{t("footer.links.career")}</Link>
-              </li>
-              <li>
-                <Link to="/life">{t("footer.links.life")}</Link>
-              </li>
-              <li>
-                <Link to="/next-step">{t("footer.links.nextStep")}</Link>
-              </li>
-              <li>
-                <Link to="/dashboard">{t("footer.links.dashboard")}</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="col-6 col-md-3 col-lg-2">
-            <h6 className="fw-bold text-white">{t("ui.footer.studentTools")}</h6>
-
-            <ul className="footer-links">
-              <li>
-                <Link to="/student/scholarships">
-                  {t("student.tools.scholarship.title")}
+                <Link to="/">
+                  <i className="bi bi-file-earmark-person text-info"></i>
+                  <span>{t("navbar.cvBuilder")}</span>
                 </Link>
               </li>
               <li>
-                <Link to="/student/majors">
-                  {t("student.tools.major.title")}
+                <Link to="/certificate">
+                  <i className="bi bi-award text-warning"></i>
+                  <span>{t("navbar.certificateBuilder")}</span>
                 </Link>
               </li>
               <li>
-                <Link to="/student/study-guide">
-                  {t("student.tools.study.title")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/student/learning-roadmap">
-                  {t("student.tools.roadmap.title")}
+                <Link to="/wedding">
+                  <i className="bi bi-envelope-heart text-danger"></i>
+                  <span>{t("navbar.weddingBuilder")}</span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="col-6 col-md-3 col-lg-2">
-            <h6 className="fw-bold text-white">{t("ui.footer.careerTools")}</h6>
-
-            <ul className="footer-links">
-              <li>
-                <Link to="/career/cv-builder">
-                  {t("career.tools.cv.title")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/career/interview">
-                  {t("career.tools.interview.title")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/career/internships">
-                  {t("career.tools.internship.title")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/life/budget">{t("footer.links.budgetPlanner")}</Link>
-              </li>
-              <li>
-                <Link to="/life/goals">{t("life.tools.goal.title")}</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="col-6 col-md-3 col-lg-2">
+          <div className="col-6 col-md-4 col-lg-3 d-flex flex-column align-items-md-end">
             <h6 className="fw-bold text-white">{t("footer.followUs")}</h6>
 
-            <div className="d-flex gap-2 mt-3 mb-4">
+            <div className="d-flex gap-2 mt-2 mb-4">
               <a
                 href="https://www.facebook.com/KimLiheng.77/?_rdc=6&_rdr#"
                 target="_blank"
@@ -168,12 +105,12 @@ function Footer() {
               </a>
             </div>
 
-            <div className="d-inline-flex gap-1 p-1 rounded-3" style={{ background: "rgba(255,255,255,0.06)" }}>
+            <div className="klh-lang-switch">
               <button
                 type="button"
                 onClick={() => changeLanguage("en")}
-                className={`btn btn-sm px-2 py-1 border-0 ${
-                  language === "en" ? "btn-primary text-white" : "text-secondary"
+                className={`klh-lang-pill ${
+                  language === "en" ? "is-active" : ""
                 }`}
               >
                 EN
@@ -181,8 +118,8 @@ function Footer() {
               <button
                 type="button"
                 onClick={() => changeLanguage("kh")}
-                className={`btn btn-sm px-2 py-1 border-0 ${
-                  language === "kh" ? "btn-primary text-white" : "text-secondary"
+                className={`klh-lang-pill ${
+                  language === "kh" ? "is-active" : ""
                 }`}
               >
                 ខ្មែរ
@@ -193,7 +130,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <div className="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <div className="klh-container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
           <small>{t("footer.copyright")}</small>
           <small className="text-secondary">
             🇰🇭 {t("ui.footer.madeWithPurpose")}

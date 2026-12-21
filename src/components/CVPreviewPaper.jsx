@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { filterValidSkills, parseLevelItem } from "../utils/skillFormat";
 import "../styles/cvTemplatesExtra.css";
 
 const KHMER_REGEX = /[\u1780-\u17FF\u19E0-\u19FF]/;
@@ -15,35 +16,6 @@ function getInitials(name) {
   if (parts.length === 0) return "";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function parseLevelItem(raw, index) {
-  const text = String(raw || "").trim();
-  const pctMatch = text.match(/(?:[-:|(\s]+)(\d{1,3})\s*%\)?$/);
-  if (pctMatch) {
-    const pct = Math.max(15, Math.min(100, Number(pctMatch[1])));
-    const label = text.slice(0, pctMatch.index).trim() || text;
-    return {
-      label,
-      percent: pct,
-      dots: Math.max(1, Math.min(5, Math.round((pct / 100) * 5))),
-    };
-  }
-
-  const dotMatch = text.match(/(?:[-:|(\s]+)([1-5])\s*\/\s*5\)?$/);
-  if (dotMatch) {
-    const dots = Number(dotMatch[1]);
-    const label = text.slice(0, dotMatch.index).trim() || text;
-    return { label, percent: dots * 20, dots };
-  }
-
-  const defaultsPct = [92, 86, 80, 88, 76, 84, 78, 82];
-  const pct = defaultsPct[index % defaultsPct.length];
-  return {
-    label: text,
-    percent: pct,
-    dots: index % 4 === 2 ? 3 : index % 2 === 0 ? 5 : 4,
-  };
 }
 
 function splitParagraphs(text) {
@@ -133,8 +105,8 @@ function CVPreviewPaper({ cv, template, accent, t }) {
   const frameRef = useRef(null);
   const scalerRef = useRef(null);
   const [fitMetrics, setFitMetrics] = useState({
-    scale: 1,
-    frameHeight: null,
+    contentScale: 1,
+    frameWidth: 794,
   });
 
   const displayName = cv.fullName || t("cvBuilder.preview.yourName");
@@ -143,7 +115,7 @@ function CVPreviewPaper({ cv, template, accent, t }) {
   const expList = filterValidExperience(cv.experience);
   const projList = filterValidProjects(cv.projects);
   const refList = filterValidReferences(cv.references);
-  const skillList = filterNonEmptyStrings(cv.skills);
+  const skillList = filterValidSkills(cv.skills);
   const langList = filterNonEmptyStrings(cv.languages);
   const showPersonalInfo = hasPersonalInfo(cv.personalInfo);
 
@@ -174,7 +146,7 @@ function CVPreviewPaper({ cv, template, accent, t }) {
       document.body.appendChild(probe);
 
       const SAFE_A4_HEIGHT = 1075;
-      let nextScale = 1;
+      let nextContentScale = 1;
 
       if (Math.ceil(clone.scrollHeight) > SAFE_A4_HEIGHT) {
         let low = 0.45;
@@ -189,40 +161,48 @@ function CVPreviewPaper({ cv, template, accent, t }) {
             high = mid;
           }
         }
-        nextScale = Number(low.toFixed(4));
-      }
-
-      let nextFrameHeight = null;
-      if (window.innerWidth >= 992 && nextScale < 1 && frameRef.current) {
-        const frameWidth = frameRef.current.clientWidth || 794;
-        probe.style.width = `${Math.max(700, Math.round(frameWidth / nextScale))}px`;
-        const minPreScale = Math.ceil(1122 / nextScale);
-        const scaledHeight = Math.ceil(
-          Math.max(clone.scrollHeight, minPreScale) * nextScale,
-        );
-        nextFrameHeight = scaledHeight;
+        nextContentScale = Number(low.toFixed(4));
       }
 
       document.body.removeChild(probe);
 
+      const nextWidth = frameRef.current?.clientWidth || 794;
+
       setFitMetrics((prev) =>
-        Math.abs(prev.scale - nextScale) < 0.004 &&
-        prev.frameHeight === nextFrameHeight
+        Math.abs(prev.contentScale - nextContentScale) < 0.004 &&
+        Math.abs(prev.frameWidth - nextWidth) < 2
           ? prev
-          : { scale: nextScale, frameHeight: nextFrameHeight },
+          : { contentScale: nextContentScale, frameWidth: nextWidth },
+      );
+    };
+
+    const updateFrameWidth = () => {
+      if (cancelled || !frameRef.current) return;
+      const nextWidth = frameRef.current.clientWidth || 794;
+      setFitMetrics((prev) =>
+        Math.abs(prev.frameWidth - nextWidth) < 2
+          ? prev
+          : { ...prev, frameWidth: nextWidth },
       );
     };
 
     const rafId = window.requestAnimationFrame(measureOnePageFit);
     window.addEventListener("beforeprint", measureOnePageFit);
-    window.addEventListener("resize", measureOnePageFit);
+    window.addEventListener("resize", updateFrameWidth);
     document.fonts?.ready?.then(measureOnePageFit);
+
+    let observer = null;
+    if (typeof ResizeObserver !== "undefined" && frameRef.current) {
+      observer = new ResizeObserver(updateFrameWidth);
+      observer.observe(frameRef.current);
+    }
 
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("beforeprint", measureOnePageFit);
-      window.removeEventListener("resize", measureOnePageFit);
+      window.removeEventListener("resize", updateFrameWidth);
+      observer?.disconnect();
     };
   }, [cv, template, accent]);
 
@@ -2738,7 +2718,7 @@ function CVPreviewPaper({ cv, template, accent, t }) {
           <h3>{t("cvBuilder.preview.sections.skills")}</h3>
           <div className="cv-skills">
             {skillList.map((skill, index) => (
-              <span key={index}>{skill}</span>
+              <span key={index}>{parseLevelItem(skill, index).label}</span>
             ))}
           </div>
         </section>
@@ -2811,15 +2791,19 @@ function CVPreviewPaper({ cv, template, accent, t }) {
   );
   }
 
+  const widthScale = Math.min(1, (fitMetrics.frameWidth || 794) / 794);
+  const displayScale = Number((fitMetrics.contentScale * widthScale).toFixed(4));
+  const frameHeight = Math.round(1122 * widthScale);
+
   return (
     <div
       ref={frameRef}
       className="cv-paper-frame"
+      data-cv-content-scale={fitMetrics.contentScale}
       style={{
-        "--cv-fit-scale": fitMetrics.scale,
-        height: fitMetrics.frameHeight
-          ? `${fitMetrics.frameHeight}px`
-          : undefined,
+        "--cv-content-scale": fitMetrics.contentScale,
+        "--cv-fit-scale": displayScale,
+        height: `${frameHeight}px`,
       }}
     >
       <div className="cv-paper-scaler" ref={scalerRef}>

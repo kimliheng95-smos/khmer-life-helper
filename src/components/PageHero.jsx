@@ -25,7 +25,7 @@ function PageHero({
       <div className="klh-orb klh-orb-1" aria-hidden="true"></div>
       <div className="klh-orb klh-orb-2" aria-hidden="true"></div>
 
-      <div className="container position-relative">
+      <div className="klh-container position-relative">
         {breadcrumbs.length > 0 && (
           <nav
             aria-label="breadcrumb"
@@ -59,7 +59,7 @@ function PageHero({
         )}
 
         <div
-          className={`row align-items-center g-4 ${
+          className={`row align-items-center g-4 g-lg-5 ${
             isCentered ? "justify-content-center text-center" : ""
           }`}
         >

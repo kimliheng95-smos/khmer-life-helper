@@ -986,85 +986,32 @@
   gap: 8px;
 }
 
-/* Mobile Responsive Stacking for Templates #08 - #12 */
-@media (max-width: 991.98px) {
-  .cv-paper.cv-tpl.cv-mid-sheet,
-  .cv-paper.cv-tpl.cv-blush-sheet,
-  .cv-paper.cv-tpl.cv-char-sheet,
-  .cv-paper.cv-tpl.cv-mauve-sheet,
-  .cv-paper.cv-tpl.cv-sage-sheet {
-    min-height: auto;
-  }
+/* 1-Page A4 Full-Height Sync for Templates #08 - #12 */
+.cv-paper.cv-tpl.cv-mid-sheet,
+.cv-paper.cv-tpl.cv-blush-sheet,
+.cv-paper.cv-tpl.cv-char-sheet,
+.cv-paper.cv-tpl.cv-mauve-sheet,
+.cv-paper.cv-tpl.cv-sage-sheet {
+  min-height: calc(1122px / var(--cv-content-scale, 1));
 }
 
-@media (max-width: 575.98px) {
-  .cv-paper.cv-tpl .cv-mid-body,
-  .cv-paper.cv-tpl .cv-blush-body,
-  .cv-paper.cv-tpl .cv-char-body,
-  .cv-paper.cv-tpl .cv-mauve-body,
-  .cv-paper.cv-tpl .cv-sage-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .cv-paper.cv-tpl .cv-mid-card {
-    border-top-left-radius: 22px;
-  }
-
-  .cv-paper.cv-tpl .cv-char-side {
-    margin: 0;
-    border-radius: 0;
-  }
-
-  .cv-paper.cv-tpl .cv-char-ribbon {
-    margin-left: -20px;
-    margin-right: -20px;
-  }
-
-  .cv-paper.cv-tpl .cv-char-ribbon::after {
-    display: none;
-  }
-
-  .cv-paper.cv-tpl .cv-blush-top-band,
-  .cv-paper.cv-tpl .cv-mauve-top-band {
-    display: none;
-  }
-
-  .cv-paper.cv-tpl .cv-blush-header,
-  .cv-paper.cv-tpl .cv-mauve-header {
-    min-height: auto;
-    padding: 18px 16px;
-  }
-
-  .cv-paper.cv-tpl .cv-blush-header {
-    background: #e4dbdd;
-  }
-
-  .cv-paper.cv-tpl .cv-mauve-header {
-    background: #dfd5da;
-  }
-
-  .cv-paper.cv-tpl .cv-blush-exp-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-
-  .cv-paper.cv-tpl .cv-blush-exp-body {
-    border-left: none;
-    padding-left: 0;
-  }
-}
-
-/* A4 Probe Desktop Print Lock */
+/* A4 Probe & Export Desktop Print Lock */
 [data-cv-a4-probe] .cv-paper.cv-tpl .cv-mid-body,
 [data-cv-a4-probe] .cv-paper.cv-tpl .cv-blush-body,
 [data-cv-a4-probe] .cv-paper.cv-tpl .cv-char-body,
 [data-cv-a4-probe] .cv-paper.cv-tpl .cv-mauve-body,
-[data-cv-a4-probe] .cv-paper.cv-tpl .cv-sage-grid {
+[data-cv-a4-probe] .cv-paper.cv-tpl .cv-sage-grid,
+[data-cv-export] .cv-paper.cv-tpl .cv-mid-body,
+[data-cv-export] .cv-paper.cv-tpl .cv-blush-body,
+[data-cv-export] .cv-paper.cv-tpl .cv-char-body,
+[data-cv-export] .cv-paper.cv-tpl .cv-mauve-body,
+[data-cv-export] .cv-paper.cv-tpl .cv-sage-grid {
   display: grid !important;
   grid-template-columns: 35% 65% !important;
 }
 
-[data-cv-a4-probe] .cv-paper.cv-tpl .cv-blush-exp-row {
+[data-cv-a4-probe] .cv-paper.cv-tpl .cv-blush-exp-row,
+[data-cv-export] .cv-paper.cv-tpl .cv-blush-exp-row {
   display: grid !important;
   grid-template-columns: 86px 1fr !important;
 }
@@ -1076,7 +1023,7 @@
   .cv-paper.cv-tpl.cv-char-sheet,
   .cv-paper.cv-tpl.cv-mauve-sheet,
   .cv-paper.cv-tpl.cv-sage-sheet {
-    min-height: calc(100vh / var(--cv-fit-scale, 1)) !important;
+    min-height: calc(100vh / var(--cv-content-scale, 1)) !important;
   }
 
   .cv-paper.cv-tpl .cv-mid-body,

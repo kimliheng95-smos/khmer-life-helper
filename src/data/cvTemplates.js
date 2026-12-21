@@ -219,12 +219,12 @@ export const SAMPLE_CV_DATA = {
     },
   ],
   skills: [
-    "Project Management",
-    "UI/UX & Graphic Design",
-    "Digital Marketing",
-    "Data Analysis",
-    "Team Leadership",
-    "Microsoft Office",
+    { name: "Project Management", percent: 92 },
+    { name: "UI/UX & Graphic Design", percent: 86 },
+    { name: "Digital Marketing", percent: 80 },
+    { name: "Data Analysis", percent: 88 },
+    { name: "Team Leadership", percent: 76 },
+    { name: "Microsoft Office", percent: 84 },
   ],
   projects: [
     {
