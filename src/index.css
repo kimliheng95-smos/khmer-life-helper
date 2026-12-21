@@ -2140,34 +2140,34 @@ body.khmer option {
 
 .cv-header {
   position: relative;
-  border-bottom: 3px solid var(--cv-accent);
-  padding-bottom: 20px;
-  margin-bottom: 25px;
+  border-bottom: 2.5px solid var(--cv-accent);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .cv-header h1 {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
   color: var(--dark);
 }
 
 .cv-header h4 {
   color: var(--cv-accent);
   font-weight: 600;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
 
 .cv-profile-photo {
-  width: 120px;
-  height: 120px;
+  width: 82px;
+  height: 82px;
   object-fit: cover;
   object-position: center 18%;
   border-radius: 50%;
   display: block;
-  margin: 0 auto 15px;
-  border: 3px solid var(--cv-accent);
-  padding: 3px;
+  margin: 0 auto 8px;
+  border: 2.5px solid var(--cv-accent);
+  padding: 2px;
   background: white;
 }
 
@@ -2200,28 +2200,28 @@ body.khmer option {
 }
 
 .cv-section {
-  margin-bottom: 25px;
+  margin-bottom: 11px;
 }
 
 .cv-section h3 {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--cv-accent);
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   border-bottom: 1px solid #cbd5e1;
-  padding-bottom: 6px;
-  margin-bottom: 14px;
+  padding-bottom: 4px;
+  margin-bottom: 7px;
 }
 
 .cv-section p {
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.42;
   color: #475569;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .cv-item {
-  margin-bottom: 18px;
+  margin-bottom: 8px;
 }
 
 .cv-item-top {
@@ -2258,9 +2258,9 @@ body.khmer option {
   background: var(--cv-accent-soft);
   color: var(--cv-accent-text);
   border: 1px solid var(--cv-accent-border);
-  padding: 6px 10px;
+  padding: 4px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
@@ -4276,27 +4276,36 @@ body.khmer option {
 ================================ */
 
 .cv-paper[data-template="classic"] .cv-header h1 {
-  font-size: 36px;
+  font-size: 34px;
 }
 
 .cv-paper[data-template="classic"] .cv-header h4 {
-  font-size: 17px;
+  font-size: 16.5px;
 }
 
 .cv-paper[data-template="classic"] .cv-section h3 {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .cv-paper[data-template="classic"] .cv-section p,
 .cv-paper[data-template="classic"] .cv-contact,
 .cv-paper[data-template="classic"] .cv-languages span,
 .cv-paper[data-template="classic"] .cv-skills span,
-.cv-paper[data-template="classic"] .cv-item-top strong {
+.cv-paper[data-template="classic"] .cv-item-top strong,
+.cv-paper[data-template="classic"] .cv-bullet-list,
+.cv-paper[data-template="classic"] .cv-desc-single {
   font-size: 14px;
+  line-height: 1.46;
+}
+
+.cv-paper[data-template="classic"] .cv-item-top > span,
+.cv-paper[data-template="classic"] .cv-tech,
+.cv-paper[data-template="classic"] .cv-link {
+  font-size: 13.5px !important;
 }
 
 .cv-paper[data-template="classic"] .cv-item-top h4 {
-  font-size: 16px;
+  font-size: 15.5px;
 }
 
 .cv-ng-header h1,
@@ -4305,11 +4314,11 @@ body.khmer option {
 .cv-slate-banner h1,
 .cv-cobalt-header h1,
 .cv-bi-header-text h1 {
-  font-size: 36px;
+  font-size: 35px;
 }
 
 .cv-taupe-hero-card h1 {
-  font-size: 33px;
+  font-size: 32px;
 }
 
 .cv-ng-subtitle,
@@ -4319,7 +4328,7 @@ body.khmer option {
 .cv-cobalt-header p,
 .cv-taupe-subtitle,
 .cv-bi-header-text p {
-  font-size: 16.5px;
+  font-size: 16px;
 }
 
 .cv-ng-badge-title h3,
@@ -4334,12 +4343,12 @@ body.khmer option {
 .cv-taupe-heading,
 .cv-bi-side-heading strong,
 .cv-bi-main-heading strong {
-  font-size: 16px;
+  font-size: 15.8px;
 }
 
 .cv-bi-side-heading span,
 .cv-bi-main-heading span {
-  font-size: 14px;
+  font-size: 13.8px;
 }
 
 .cv-bullet-list,
@@ -4368,8 +4377,8 @@ body.khmer option {
 .cv-bi-para,
 .cv-bi-simple-list,
 .cv-bi-entry-sub {
-  font-size: 14.5px;
-  line-height: 1.48;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .cv-ng-contact-list,
@@ -4395,8 +4404,8 @@ body.khmer option {
 .cv-bi-detail-list strong,
 .cv-bi-entry-top span,
 .cv-ref-meta {
-  font-size: 14px;
-  line-height: 1.46;
+  font-size: 13.8px;
+  line-height: 1.44;
 }
 
 .cv-teal-amber-list small,
@@ -4419,12 +4428,12 @@ body.khmer option {
 .cv-cobalt-tl-date,
 .cv-taupe-tl-top strong,
 .cv-bi-entry-top strong {
-  font-size: 15.4px;
+  font-size: 15px;
 }
 
 .cv-paper [lang="km"] {
-  font-size: 1.03em;
-  line-height: 1.56 !important;
+  font-size: 1em;
+  line-height: 1.48 !important;
 }
 
 /* Harmonized A4 single-page proportions shared cleanly between screen & print */
@@ -4432,20 +4441,25 @@ body.khmer option {
 .cv-esp-sidebar,
 .cv-slate-sidebar,
 .cv-cobalt-sidebar {
-  padding: 22px 20px 28px;
+  padding: 20px 18px 24px;
 }
 
 .cv-ng-main,
 .cv-teal-main,
 .cv-esp-main,
 .cv-cobalt-main {
-  padding: 24px 24px 24px;
+  padding: 22px 24px 22px;
 }
 
 .cv-slate-main,
 .cv-bi-main,
 .cv-taupe-main {
-  padding: 20px 24px 22px;
+  padding: 18px 22px 20px;
+}
+
+.cv-slate-banner {
+  min-height: 126px;
+  padding: 22px 26px 20px;
 }
 
 .cv-ng-side-sec,
@@ -4462,53 +4476,67 @@ body.khmer option {
 .cv-taupe-main-sec,
 .cv-bi-side-sec,
 .cv-bi-main-sec {
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .cv-ng-timeline,
 .cv-teal-timeline,
 .cv-cobalt-timeline,
 .cv-taupe-timeline {
-  gap: 10px;
+  gap: 8px;
 }
 
 .cv-ng-header,
 .cv-teal-header,
 .cv-esp-header,
 .cv-cobalt-header {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .cv-ng-photo-wrap {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 16px;
+  width: 114px;
+  height: 114px;
+  margin-bottom: 14px;
 }
 
 .cv-ng-crescent {
-  width: 112px;
-  height: 112px;
+  width: 106px;
+  height: 106px;
 }
 
 .cv-ng-avatar,
 .cv-slate-avatar,
 .cv-cobalt-avatar,
 .cv-taupe-avatar {
-  width: 114px;
-  height: 114px;
+  width: 108px;
+  height: 108px;
 }
 
 .cv-teal-avatar {
-  height: 185px;
+  height: 174px;
 }
 
 .cv-bi-top-band {
-  min-height: 118px;
+  min-height: 108px;
+}
+
+.cv-bi-header-text {
+  padding: 18px 24px;
 }
 
 .cv-bi-photo-box {
-  width: 116px;
-  margin: -98px auto 14px;
+  width: 112px;
+  margin: -90px auto 12px;
+}
+
+.cv-bi-avatar {
+  width: 112px;
+  height: 126px;
+}
+
+.cv-taupe-hero-card {
+  margin: 14px 18px 8px 0;
+  padding: 14px 18px;
 }
 
 .cv-bi-avatar {
@@ -4639,6 +4667,7 @@ body.khmer option {
 .cv-paper[data-template="classic"] {
   background: #ffffff !important;
   color: #1e293b !important;
+  padding: 22px 28px !important;
 }
 
 .cv-paper[data-template="classic"] h1,
@@ -4864,7 +4893,7 @@ body.khmer option {
 
 [data-cv-a4-probe] .cv-paper[data-template="classic"],
 [data-cv-export] .cv-paper[data-template="classic"] {
-  padding: 36px 40px !important;
+  padding: 22px 28px !important;
 }
 
 [data-cv-a4-probe] .cv-tpl-navy-gold,
@@ -5024,7 +5053,7 @@ body.khmer option {
   }
 
   .cv-paper[data-template="classic"] {
-    padding: 36px 40px !important;
+    padding: 22px 28px !important;
     min-height: calc(100vh / var(--cv-content-scale, 1)) !important;
     background: white !important;
   }

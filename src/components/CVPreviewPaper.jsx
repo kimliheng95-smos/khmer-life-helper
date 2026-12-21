@@ -145,7 +145,7 @@ function CVPreviewPaper({ cv, template, accent, t }) {
       probe.appendChild(clone);
       document.body.appendChild(probe);
 
-      const SAFE_A4_HEIGHT = 1075;
+      const SAFE_A4_HEIGHT = 1098;
       let nextContentScale = 1;
 
       if (Math.ceil(clone.scrollHeight) > SAFE_A4_HEIGHT) {
