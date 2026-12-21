@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function ExportConfirmModal({
   isOpen,
@@ -16,6 +16,24 @@ function ExportConfirmModal({
   previewNode,
   t,
 }) {
+  const [readyFile, setReadyFile] = useState(null);
+  const [shareNote, setShareNote] = useState("");
+
+  useEffect(() => {
+    const objectUrl = readyFile?.objectUrl;
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [readyFile]);
+
+  const handleCloseModal = () => {
+    setReadyFile(null);
+    setShareNote("");
+    onClose();
+  };
+
   useEffect(() => {
     if (!isOpen) return undefined;
 
@@ -24,6 +42,8 @@ function ExportConfirmModal({
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !exportingFormat) {
+        setReadyFile(null);
+        setShareNote("");
         onClose();
       }
     };
@@ -40,6 +60,46 @@ function ExportConfirmModal({
   const isExporting = Boolean(exportingFormat);
   const activeFormat = format === "jpg" ? "jpg" : "pdf";
 
+  async function handleConfirmClick() {
+    setShareNote("");
+    const result = await onConfirmExport(activeFormat);
+    if (result?.isIOS) {
+      setReadyFile(result);
+    }
+  }
+
+  async function handleIOSShare() {
+    if (!readyFile) return;
+    setShareNote("");
+
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        const shareData = { title: readyFile.fileName };
+        const canShareFile =
+          readyFile.file &&
+          (!navigator.canShare || navigator.canShare({ files: [readyFile.file] }));
+
+        if (canShareFile) {
+          await navigator.share({
+            ...shareData,
+            files: [readyFile.file],
+          });
+          return;
+        }
+      }
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        return;
+      }
+    }
+
+    if (readyFile.objectUrl) {
+      window.open(readyFile.objectUrl, "_blank", "noopener,noreferrer");
+    } else {
+      setShareNote(t("ui.exportModal.iosHoldNote"));
+    }
+  }
+
   return (
     <div
       className="klh-export-backdrop"
@@ -48,7 +108,7 @@ function ExportConfirmModal({
       aria-label={title}
       onClick={(event) => {
         if (event.target === event.currentTarget && !isExporting) {
-          onClose();
+          handleCloseModal();
         }
       }}
     >
@@ -75,7 +135,7 @@ function ExportConfirmModal({
             className="btn-close"
             aria-label={t("common.close")}
             disabled={isExporting}
-            onClick={onClose}
+            onClick={handleCloseModal}
           />
         </div>
 
@@ -104,7 +164,11 @@ function ExportConfirmModal({
                 <button
                   type="button"
                   disabled={isExporting}
-                  onClick={() => onFormatChange("pdf")}
+                  onClick={() => {
+                    setReadyFile(null);
+                    setShareNote("");
+                    onFormatChange("pdf");
+                  }}
                   className={`klh-lang-pill ${
                     activeFormat === "pdf" ? "is-active" : ""
                   }`}
@@ -115,7 +179,11 @@ function ExportConfirmModal({
                 <button
                   type="button"
                   disabled={isExporting}
-                  onClick={() => onFormatChange("jpg")}
+                  onClick={() => {
+                    setReadyFile(null);
+                    setShareNote("");
+                    onFormatChange("jpg");
+                  }}
                   className={`klh-lang-pill ${
                     activeFormat === "jpg" ? "is-active" : ""
                   }`}
@@ -139,7 +207,10 @@ function ExportConfirmModal({
                     className="form-control"
                     value={fileName}
                     disabled={isExporting}
-                    onChange={(event) => onFileNameChange(event.target.value)}
+                    onChange={(event) => {
+                      setReadyFile(null);
+                      onFileNameChange(event.target.value);
+                    }}
                     placeholder="document"
                   />
                   <span className="input-group-text fw-semibold text-secondary">
@@ -154,6 +225,68 @@ function ExportConfirmModal({
             <div className="alert alert-danger py-2 px-3 small mb-3" role="alert">
               <i className="bi bi-exclamation-triangle me-2"></i>
               {exportError}
+            </div>
+          )}
+
+          {/* iPhone / iPad Ready Save & Share Card */}
+          {readyFile && (
+            <div className="klh-ios-ready-card mb-3">
+              <div className="d-flex align-items-start gap-2 mb-2">
+                <i className="bi bi-check-circle-fill text-success fs-5 mt-1"></i>
+                <div>
+                  <div className="fw-bold text-dark">
+                    {t("ui.exportModal.iosReadyTitle")}
+                  </div>
+                  <small className="text-secondary d-block">
+                    {readyFile.format === "jpg"
+                      ? t("ui.exportModal.iosJpgTip")
+                      : t("ui.exportModal.iosPdfTip")}
+                  </small>
+                </div>
+              </div>
+
+              <div className="d-flex flex-wrap gap-2 mt-3">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm px-3 fw-semibold"
+                  onClick={handleIOSShare}
+                >
+                  <i className="bi bi-share me-2"></i>
+                  {t("ui.exportModal.iosShareBtn")}
+                </button>
+
+                {readyFile.objectUrl && (
+                  <a
+                    href={readyFile.objectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={readyFile.fileName}
+                    className="btn btn-outline-primary btn-sm px-3 fw-semibold"
+                  >
+                    <i className="bi bi-box-arrow-up-right me-2"></i>
+                    {t("ui.exportModal.iosOpenBtn")}
+                  </a>
+                )}
+              </div>
+
+              {shareNote && (
+                <div className="small text-primary fw-semibold mt-2">
+                  {shareNote}
+                </div>
+              )}
+
+              {readyFile.format === "jpg" && readyFile.previewDataUrl && (
+                <div className="klh-ios-img-wrap mt-3">
+                  <img
+                    src={readyFile.previewDataUrl}
+                    alt={readyFile.fileName}
+                    className="klh-ios-export-img"
+                  />
+                  <small className="text-secondary d-block text-center mt-2">
+                    {t("ui.exportModal.iosHoldNote")}
+                  </small>
+                </div>
+              )}
             </div>
           )}
 
@@ -176,9 +309,12 @@ function ExportConfirmModal({
         <div className="klh-export-modal-footer">
           <button
             type="button"
-            className="btn btn-outline-secondary d-none d-sm-inline-flex align-items-center"
+            className="btn btn-outline-secondary d-inline-flex align-items-center"
             disabled={isExporting}
-            onClick={onPrint}
+            onClick={() => {
+              setReadyFile(null);
+              onPrint();
+            }}
           >
             <i className="bi bi-printer me-2"></i>
             {t("ui.export.print")}
@@ -189,7 +325,7 @@ function ExportConfirmModal({
               type="button"
               className="btn btn-outline-secondary"
               disabled={isExporting}
-              onClick={onClose}
+              onClick={handleCloseModal}
             >
               {t("common.cancel")}
             </button>
@@ -200,7 +336,7 @@ function ExportConfirmModal({
               className={`btn ${
                 activeFormat === "jpg" ? "btn-success" : "btn-primary"
               } px-4`}
-              onClick={() => onConfirmExport(activeFormat)}
+              onClick={handleConfirmClick}
             >
               {isExporting ? (
                 <>
@@ -219,9 +355,11 @@ function ExportConfirmModal({
                         : "bi-file-earmark-pdf"
                     } me-2`}
                   ></i>
-                  {activeFormat === "jpg"
-                    ? t("ui.exportModal.confirmJpg")
-                    : t("ui.exportModal.confirmPdf")}
+                  {readyFile
+                    ? t("ui.exportModal.regenerate")
+                    : activeFormat === "jpg"
+                      ? t("ui.exportModal.confirmJpg")
+                      : t("ui.exportModal.confirmPdf")}
                 </>
               )}
             </button>

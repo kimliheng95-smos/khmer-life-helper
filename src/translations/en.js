@@ -525,6 +525,16 @@ const en = {
       previewLabel: "Formatted Preview",
       confirmPdf: "Confirm & Download PDF",
       confirmJpg: "Confirm & Download JPG",
+      iosReadyTitle: "Ready to Save on iPhone / iPad",
+      iosJpgTip:
+        "Tap Save / Share to save JPG to Photos or Files, or press & hold the image below to Add to Photos.",
+      iosPdfTip:
+        "Tap Save / Share and choose Save to Files, or tap Open File to view & save PDF.",
+      iosShareBtn: "Save / Share (Photos & Files)",
+      iosOpenBtn: "Open File",
+      iosHoldNote:
+        "Inside Telegram or Facebook browser, press & hold the image above or open in Safari.",
+      regenerate: "Generate Again",
     },
     footer: {
       creatorRole: "Creator & Developer",

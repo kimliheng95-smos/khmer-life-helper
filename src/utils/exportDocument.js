@@ -1,3 +1,24 @@
+export function isIOSDevice() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return (
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [header, base64Data] = String(dataUrl || "").split(",");
+  const mimeMatch = header?.match(/data:([^;]+);base64/i);
+  const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+  const binary = window.atob(base64Data || "");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
 function sanitizeFileName(name, fallback) {
   const cleaned = String(name || "")
     .trim()
@@ -6,16 +27,15 @@ function sanitizeFileName(name, fallback) {
   return cleaned || fallback;
 }
 
-function triggerBlobDownload(blob, fileName) {
-  const url = URL.createObjectURL(blob);
+function triggerBlobDownload(objectUrl, fileName) {
   const anchor = document.createElement("a");
-  anchor.href = url;
+  anchor.href = objectUrl;
   anchor.download = fileName;
   anchor.rel = "noopener";
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
 }
 
 const DECORATIVE_CLASS_RE =
@@ -29,6 +49,16 @@ const KEEP_SIZE_CONTAINER_CLASS_RE =
  * nodes and text rows, preventing subpixel line wrapping from colliding with
  * the line below.
  */
+function removeHorizontalLock(cloned) {
+  cloned.style.removeProperty("width");
+  cloned.style.removeProperty("inline-size");
+}
+
+function removeVerticalLock(cloned) {
+  cloned.style.removeProperty("height");
+  cloned.style.removeProperty("block-size");
+}
+
 function sanitizeClonedNodeForExport(cloned) {
   if (!cloned || cloned.nodeType !== 1 || !cloned.style) return;
 
@@ -59,8 +89,8 @@ function sanitizeClonedNodeForExport(cloned) {
     tag === "B" ||
     tag === "U"
   ) {
-    cloned.style.removeProperty("width");
-    cloned.style.removeProperty("height");
+    removeHorizontalLock(cloned);
+    removeVerticalLock(cloned);
     return;
   }
 
@@ -71,14 +101,16 @@ function sanitizeClonedNodeForExport(cloned) {
       !parentCls.includes("dots") &&
       !parentCls.includes("divider")
     ) {
-      cloned.style.removeProperty("width");
-      cloned.style.removeProperty("height");
+      removeHorizontalLock(cloned);
+      removeVerticalLock(cloned);
     }
     return;
   }
 
   if (
     (tag === "DIV" ||
+      tag === "MAIN" ||
+      tag === "ARTICLE" ||
       tag === "SECTION" ||
       tag === "HEADER" ||
       tag === "FOOTER" ||
@@ -87,7 +119,7 @@ function sanitizeClonedNodeForExport(cloned) {
       tag === "OL") &&
     !KEEP_SIZE_CONTAINER_CLASS_RE.test(cls)
   ) {
-    cloned.style.removeProperty("height");
+    removeVerticalLock(cloned);
   }
 }
 
@@ -179,10 +211,30 @@ export async function exportDocument({
     });
 
     if (format === "jpg") {
-      const response = await fetch(jpegDataUrl);
-      const blob = await response.blob();
-      triggerBlobDownload(blob, `${safeName}.jpg`);
-      return;
+      const blob = dataUrlToBlob(jpegDataUrl);
+      const fullFileName = `${safeName}.jpg`;
+      const mimeType = "image/jpeg";
+      const file =
+        typeof File !== "undefined"
+          ? new File([blob], fullFileName, { type: mimeType })
+          : null;
+      const objectUrl = URL.createObjectURL(blob);
+      const ios = isIOSDevice();
+
+      if (!ios) {
+        triggerBlobDownload(objectUrl, fullFileName);
+      }
+
+      return {
+        blob,
+        file,
+        fileName: fullFileName,
+        mimeType,
+        format: "jpg",
+        objectUrl: ios ? objectUrl : "",
+        previewDataUrl: jpegDataUrl,
+        isIOS: ios,
+      };
     }
 
     const { jsPDF } = await import("jspdf");
@@ -204,7 +256,30 @@ export async function exportDocument({
       undefined,
       "FAST",
     );
-    pdf.save(`${safeName}.pdf`);
+    const fullFileName = `${safeName}.pdf`;
+    const mimeType = "application/pdf";
+    const blob = pdf.output("blob");
+    const file =
+      typeof File !== "undefined"
+        ? new File([blob], fullFileName, { type: mimeType })
+        : null;
+    const ios = isIOSDevice();
+    const objectUrl = ios ? URL.createObjectURL(blob) : "";
+
+    if (!ios) {
+      pdf.save(fullFileName);
+    }
+
+    return {
+      blob,
+      file,
+      fileName: fullFileName,
+      mimeType,
+      format: "pdf",
+      objectUrl,
+      previewDataUrl: "",
+      isIOS: ios,
+    };
   } finally {
     if (stage.parentNode) {
       stage.parentNode.removeChild(stage);

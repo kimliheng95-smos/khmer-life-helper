@@ -227,7 +227,7 @@ function WeddingBuilder() {
     setExportingFormat(format);
 
     try {
-      await exportDocument({
+      const result = await exportDocument({
         element: paperEl,
         width: isLandscape ? 1122 : 794,
         height: isLandscape ? 794 : 1122,
@@ -237,9 +237,13 @@ function WeddingBuilder() {
         fileName: exportFileName.trim() || `wedding-invitation-${cardView}`,
         isCV: false,
       });
-      setExportModalOpen(false);
+      if (!result?.isIOS) {
+        setExportModalOpen(false);
+      }
+      return result;
     } catch {
       setExportError(t("ui.export.error"));
+      return null;
     } finally {
       setExportingFormat("");
     }

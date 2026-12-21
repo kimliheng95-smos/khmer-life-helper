@@ -523,6 +523,16 @@ const kh = {
       previewLabel: "ទម្រង់មុនពេលទាញយក",
       confirmPdf: "បញ្ជាក់ & ទាញយក PDF",
       confirmJpg: "បញ្ជាក់ & ទាញយក JPG",
+      iosReadyTitle: "រួចរាល់សម្រាប់រក្សាទុកលើ iPhone / iPad",
+      iosJpgTip:
+        "ចុច «រក្សាទុក / ចែករំលែក» ដើម្បីរក្សាចូល Photos ឬ Files — ឬសង្កត់លើរូបខាងក្រោមដើម្បី Add to Photos។",
+      iosPdfTip:
+        "ចុច «រក្សាទុក / ចែករំលែក» រួចរើស «Save to Files» ឬចុច «បើកមើលឯកសារ» ដើម្បីរក្សា PDF។",
+      iosShareBtn: "រក្សាទុក / ចែករំលែក",
+      iosOpenBtn: "បើកមើលឯកសារ",
+      iosHoldNote:
+        "ប្រសិនបើបើកក្នុង Telegram / Facebook សូមសង្កត់លើរូបខាងលើ ឬបើកតាម Safari។",
+      regenerate: "បង្កើតម្ដងទៀត",
     },
     footer: {
       creatorRole: "អ្នកបង្កើត និងអភិវឌ្ឍន៍",

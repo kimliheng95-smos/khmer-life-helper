@@ -551,7 +551,7 @@ function CVBuilder() {
     setExportingFormat(format);
 
     try {
-      await exportDocument({
+      const result = await exportDocument({
         element: paperEl,
         width: 794,
         height: 1122,
@@ -563,9 +563,13 @@ function CVBuilder() {
           (cv.fullName ? `${cv.fullName}-CV` : "khmer-life-helper-cv"),
         isCV: true,
       });
-      setExportModalOpen(false);
+      if (!result?.isIOS) {
+        setExportModalOpen(false);
+      }
+      return result;
     } catch {
       setExportError(t("ui.export.error"));
+      return null;
     } finally {
       setExportingFormat("");
     }
